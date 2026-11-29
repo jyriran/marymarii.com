@@ -112,7 +112,7 @@ PRODUCTS = {
     desc="46 printable tracing pages for ages 3–6: the whole alphabet and numbers 1–20, each with a dot-to-dot animal that comes alive when you scan the page. No app. A4 + US Letter PDF.",
   ),
   "christmas-eve-box": dict(
-    payhip="kLe15", etsy=None, price="5.99",
+    payhip="kLe15", etsy="4626639011", etsy_label="Get the Eve Box + Bingo pack on Etsy ↗", price="5.99",
     name="Christmas Eve Box Activity Pack",
     kicker="42 pages · ages 3–8",
     lead="A Christmas Eve the kids will remember, all evening long: a treasure hunt that leads to their Christmas Eve box, a reindeer hunt, picture bingo with a magic caller and dot-to-dot pages that come alive. Print at home, no app needed.",
@@ -139,7 +139,7 @@ PRODUCTS = {
     desc="A printable Christmas Eve box activity pack for kids 3–8: treasure hunt clues, a reindeer hunt, picture bingo with a magic caller and dot-to-dot pages that come alive. A4 + US Letter PDF.",
   ),
   "christmas-bingo": dict(
-    payhip="ReEpa", etsy=None, price="2.99",
+    payhip="ReEpa", etsy="4626639011", etsy_label="Get the Eve Box + Bingo pack on Etsy ↗", price="2.99",
     name="Christmas Bingo with a Magic Caller",
     kicker="12 picture cards · ages 3–8",
     lead="Picture bingo for the whole family or the class party. Tap the magic caller on your phone to call the next picture and watch it dance. Tap BINGO! for a confetti party.",
@@ -238,7 +238,7 @@ def page(slug, p):
     grid = "".join(f'<figure><img src="{src}" alt="{e(n)} page" loading="lazy" width="300" height="424"><figcaption>{e(n)}</figcaption></figure>' for src, n in p["grid"])
     inc = "".join(f"<li>{e(x)}</li>" for x in p["included"])
     buy_btn = f'<a class="btn payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy now · €{p["price"]}</a>'
-    etsy = (f'<p class="alt">Instant download · 2 PDFs (A4 + US Letter) · Prefer Etsy? <a href="{ETSY}{p["etsy"]}">Buy it on Etsy ↗</a></p>'
+    etsy = (f'<p class="alt">Instant download · 2 PDFs (A4 + US Letter) · Prefer Etsy? <a href="{ETSY}{p["etsy"]}">{p.get("etsy_label", "Buy it on Etsy ↗")}</a></p>'
             if p.get("etsy") else '<p class="alt">Instant download · 2 PDFs (A4 + US Letter)</p>')
     steps = p.get("steps") or [("Connect &amp; color", "Print a page, connect the dots and color the picture any way you like."),
         ("Scan", "Scan the QR code on the page with your phone camera. The magic camera opens in your browser."),
