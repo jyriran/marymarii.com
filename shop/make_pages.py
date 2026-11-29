@@ -111,6 +111,32 @@ PRODUCTS = {
     title="Preschool Learning Bundle · Alphabet A–Z + Numbers 1–20 That Come Alive",
     desc="46 printable tracing pages for ages 3–6: the whole alphabet and numbers 1–20, each with a dot-to-dot animal that comes alive when you scan the page. No app. A4 + US Letter PDF.",
   ),
+  "feelings": dict(
+    payhip="PIfFw", etsy=None, price="4.99",
+    name="My Feelings Friends: Feelings & Calm-Down Pack",
+    kicker="16 pages · ages 3–7",
+    lead="Name big feelings, find them in the body and calm down together. Trace the word, color the animal, then scan the page: the animal acts out the feeling and breathes slowly with your child.",
+    video=V+"feelings-breathe.mp4", poster=V+"feelings-breathe.jpg",
+    video_note="Screen recording of the magic camera with a photo of a colored Happy Dog page: the dog shows the feeling, then leads slow breaths.",
+    grid_title="What's inside", grid=[(S+f"feel-p{n}.jpg", c) for n, c in [
+      (1,"Cover"),(2,"Guide for grown-ups"),(3,"Happy Dog"),(4,"Sad Hippo"),(5,"Angry Bear"),(6,"Scared Mouse"),(7,"Worried Koala"),(8,"Excited Bunny"),
+      (9,"Proud Lion"),(10,"Calm Cat"),(11,"How big is my feeling?"),(12,"Calm-down cards"),(13,"More calm-down cards"),(14,"Weekly check-in"),(15,"Matching pictures"),(16,"Matching words")]],
+    included=["8 feeling pages: Happy Dog, Sad Hippo, Angry Bear, Scared Mouse, Worried Koala, Excited Bunny, Proud Lion and Calm Cat",
+              "On every feeling page: trace the word, color where you feel it, a dot-to-dot animal, an \"I feel … when…\" drawing box and a 1–5 \"How big is it?\" scale",
+              "\"How big is my feeling?\" scale, 6 calm-down cards, a weekly check-in chart and matching cards",
+              "A one-page guide for grown-ups",
+              "2 PDF files: A4 and US Letter",
+              "Made for black-and-white printers"],
+    steps=[("Trace & connect", "Trace the feeling word, color where you feel it in your body, then connect the dots and color the animal."),
+           ("Scan", "Scan the QR code with the phone camera and point the phone at the page. No app needed."),
+           ("Breathe together", "The animal acts out the feeling, then breathes slowly with your child: in as it grows, out as it shrinks, with a soft chime.")],
+    faq=[("What age is it for?", "Ages 3–7: preschool, kindergarten and early grades, at home or in class."),
+         ("Is it therapy?", "No. It's a learning activity for naming feelings and practicing calm breathing. If big feelings worry you, talk to your child's doctor, teacher or school counselor."),
+         ("Is the artwork made with AI?", "No. The animals are drawn with our own drawing code.")],
+    final="Help big feelings get smaller",
+    title="Feelings Worksheets & Calm-Down Pack That Comes Alive · Printable for Kids 3–7",
+    desc="Printable feelings pack for kids 3–7: 8 feeling pages, calm-down cards, a feelings scale and check-in chart. Scan a page and the animal breathes with your child. No app. A4 + US Letter PDF.",
+  ),
   "christmas-eve-box": dict(
     payhip="kLe15", etsy="4626639011", etsy_label="Get the Eve Box + Bingo pack on Etsy ↗", price="5.99",
     name="Christmas Eve Box Activity Pack",
@@ -337,7 +363,7 @@ else if(/etsy\\.com/i.test(h)){{window.goatcounter.count({{path:'etsy/{p.get("et
 
 def overview():
     e = html.escape
-    order = ["christmas-eve-box", "christmas", "christmas-bingo", "learning-bundle", "abc-a-m", "abc-n-z", "123"]
+    order = ["christmas-eve-box", "christmas", "christmas-bingo", "feelings", "learning-bundle", "abc-a-m", "abc-n-z", "123"]
     cards = ""
     for s in order:
         p = PRODUCTS[s]
