@@ -56,6 +56,10 @@ button { font: inherit; cursor: pointer; }
 .feel { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 128px); transform: translateX(-50%); background: rgba(42,28,21,.8); padding: 12px 22px 14px; border-radius: 24px;
   text-align: center; width: max-content; max-width: calc(100% - 40px); pointer-events: none; z-index: 4; }
 .feel[hidden] { display: none; }
+.snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; opacity: 0; transition: opacity .8s; }
+.snow.on { opacity: 1; }
+.snow i { position: absolute; top: -12px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(255,255,255,.8); animation: fall linear infinite; }
+@keyframes fall { to { transform: translate3d(30px, 105vh, 0); } }
 #feel-big { font: 800 1.75rem var(--display); margin: 0; }
 #feel-small { font-weight: 700; margin: 4px 0 0; opacity: .92; }
 #feel-again { pointer-events: auto; margin-top: 10px; }
@@ -100,6 +104,7 @@ input[type=file] { display: none; }
 <button class="side" id="torch" type="button" hidden style="position:fixed;top:64px;right:14px;z-index:5;pointer-events:auto">💡 Light</button>
 <div class="frame" id="frame" hidden></div>
 <div class="hint" id="hint" hidden>Point the camera at your Penguin page</div>
+<div class="snow" id="snow" aria-hidden="true"></div>
 <div class="feel" id="feel" hidden><p id="feel-big"></p><p id="feel-small"></p><button class="side" id="feel-again" type="button" hidden>↻ Breathe again</button></div>
 <div class="magic" id="magic" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle class="fill" cx="60" cy="60" r="52"/></svg><p>Hold still…</p></div>
 
@@ -133,6 +138,6 @@ input[type=file] { display: none; }
 <input type="file" id="file" accept="image/*">
 
 <script type="importmap">{ "imports": { "three": "./lib/three.module.js" } }</script>
-<script type="module" src="./app.js?v=20261128a"></script>
+<script type="module" src="./app.js?v=20261129w"></script>
 </body>
 </html>

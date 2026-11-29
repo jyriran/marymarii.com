@@ -13,12 +13,18 @@ const params = new URLSearchParams(location.search);
 /* 123 Count & Connect: ?s=n1 … n20 */
 Object.assign(NAMES, {'n1': 'Dinosaur', 'n2': 'Duck', 'n3': 'Crab', 'n4': 'Ladybug', 'n5': 'Bee', 'n6': 'Snail', 'n7': 'Frog', 'n8': 'Panda', 'n9': 'Monkey', 'n10': 'Cow', 'n11': 'Sheep', 'n12': 'Chick', 'n13': 'Butterfly', 'n14': 'Dolphin', 'n15': 'Seal', 'n16': 'Flamingo', 'n17': 'Squirrel', 'n18': 'Parrot', 'n19': 'Tiger', 'n20': 'Dragon'});
 /* My Feelings Friends: ?s=feel-happy … feel-calm */
+Object.assign(NAMES, {'w-seal': 'Seal', 'w-beluga': 'Beluga', 'w-penguin': 'Penguin', 'w-orca': 'Orca', 'w-snow-hare': 'Snow Hare', 'w-husky': 'Husky', 'w-arctic-fox': 'Arctic Fox', 'w-puffin': 'Puffin', 'w-snowy-owl': 'Snowy Owl', 'w-walrus': 'Walrus', 'w-polar-bear': 'Polar Bear', 'w-narwhal': 'Narwhal', 'w-reindeer': 'Reindeer', 'w-moose': 'Moose', 'w-yak': 'Yak'});
 Object.assign(NAMES, {'feel-happy': 'Happy Dog', 'feel-sad': 'Sad Hippo', 'feel-angry': 'Angry Bear', 'feel-scared': 'Scared Mouse', 'feel-worried': 'Worried Koala', 'feel-excited': 'Excited Bunny', 'feel-proud': 'Proud Lion', 'feel-calm': 'Calm Cat'});
 const sheetKey = NAMES[params.get('s')] ? params.get('s') : 'penguin';
 const paperSize = params.get('size') === 'letter' ? 'letter' : 'a4';
 const IS_ABC = sheetKey.startsWith('abc-');
 const IS_123 = /^n\d+$/.test(sheetKey);
 const IS_FEEL = sheetKey.startsWith('feel-');
+const IS_WINTER = sheetKey.startsWith('w-');
+/* winter pages: each animal's own winter move first, then the usual acts; snow falls while it's alive */
+const WIN_ACT = { 'w-seal': 'boing', 'w-beluga': 'sway', 'w-penguin': 'slide', 'w-orca': 'bigspin', 'w-snow-hare': 'hop2', 'w-husky': 'wiggle', 'w-arctic-fox': 'hop',
+  'w-puffin': 'wobble', 'w-snowy-owl': 'tilt', 'w-walrus': 'yawn', 'w-polar-bear': 'shiver', 'w-narwhal': 'sway', 'w-reindeer': 'hop', 'w-moose': 'stretch', 'w-yak': 'jingle' };
+let winterDone = false;
 const FEELING = IS_FEEL ? sheetKey.slice(5) : null;
 /* Name greeting from the letter boxes: off for now (handwriting on phone cameras isn't reliable enough). ?name=1 turns it on for testing. */
 const NAME_READING = new URLSearchParams(location.search).get('name') === '1';
@@ -648,6 +654,7 @@ function setState(s) {
   mg.classList.remove('run'); if (s === 'capturing') { void mg.offsetWidth; mg.classList.add('run'); }
   $('rec').disabled = !(s === 'alive');
   if (IS_FEEL) $('feel').hidden = s !== 'alive';
+  if (IS_WINTER) $('snow').classList.toggle('on', s === 'alive');
   if (s === 'alive') { popT = 0; resetToon(); countDone = false; counters.forEach(sp => root.remove(sp)); counters = []; }
 }
 
@@ -707,6 +714,7 @@ const ACTS = {
   shiver: { dur: 2.0, f(t) { const w = Math.min(1, t / 0.25) * Math.min(1, (2 - t) / 0.3); TOON.sT = -0.16 * w; TOON.kT = 0.055 * Math.sin(t * 2 * Math.PI * 9) * w; } },
   wobble: { dur: 2.4, f(t) { const w = Math.sin(t * Math.PI / 2.4); TOON.rT = 0.09 * Math.sin(t * 2 * Math.PI * 0.9) * w; TOON.kT = 0.05 * Math.sin(t * 2 * Math.PI * 1.8) * w; } },
   stretch:{ dur: 2.0, f(t) { TOON.sT = t < 0.25 ? -0.1 : (t < 1.6 ? 0.22 : 0); TOON.kT = 0; TOON.rT = 0; } },
+  slide:  { dur: 1.8, f(t) { const w = Math.sin(t * Math.PI / 1.8); TOON.rT = 0.42 * w; TOON.kT = 0.12 * w; TOON.sT = -0.12 * w; } },
   sway:   { dur: 3.2, f(t) { const w = Math.sin(t * Math.PI / 3.2); TOON.rT = 0.055 * Math.sin(t * 2 * Math.PI * 0.62) * w; TOON.sT = 0.04 * Math.sin(t * 2 * Math.PI * 0.31) * w; } },
 };
 
@@ -803,6 +811,7 @@ function stepToon(dt, t) {
     TOON.rest -= dt;
     TOON.sT = 0.018 * Math.sin(t * 2 * Math.PI * 0.9); TOON.kT = 0.03 * Math.sin(t * 2 * Math.PI * 0.45); TOON.rT = 0;
     if (IS_FEEL && F.phase !== 'done') {}
+    else if (IS_WINTER && !winterDone && !hanging) { winterDone = true; TOON.act = { name: WIN_ACT[sheetKey] || 'hop', t: 0 }; }
     else if (data.count && !countDone && !hanging) { countDone = true; TOON.act = { name: 'count', t: 0 }; }
     else if (TOON.joy && !hanging) { TOON.joy = false; TOON.act = { name: 'joy', t: 0 }; }
     else if (TOON.rest <= 0) {
@@ -1010,7 +1019,15 @@ async function usePhoto(file) {
 $('photo-btn').addEventListener('click', () => $('file').click());
 $('photo-btn2').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) usePhoto(f); e.target.value = ''; });
-$('again').addEventListener('click', () => { hasTexture = false; hideBubble(); if (IS_FEEL) resetFeel(); setState('scanning'); });
+$('again').addEventListener('click', () => { hasTexture = false; hideBubble(); if (IS_FEEL) resetFeel(); winterDone = false; setState('scanning'); });
+if (IS_WINTER) {   // gentle snowfall over the camera view
+  const sn = $('snow');
+  for (let i = 0; i < 40; i++) {
+    const f = document.createElement('i'); const sz = 4 + Math.random() * 8;
+    f.style.cssText = `left:${Math.random() * 100}%;width:${sz}px;height:${sz}px;animation-duration:${6 + Math.random() * 7}s;animation-delay:${-Math.random() * 12}s;opacity:${.55 + Math.random() * .4}`;
+    sn.appendChild(f);
+  }
+}
 if (IS_FEEL) {
   resetFeel();
   document.addEventListener('pointerdown', unlockAudio, { capture: true });   // sound can only start after a tap
