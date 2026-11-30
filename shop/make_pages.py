@@ -46,7 +46,7 @@ PRODUCTS = {
     payhip="ThytP", etsy="4624015371", price="4.99",
     name="Alphabet Tracing A–M That Comes Alive",
     kicker="13 letter pages · ages 3–6",
-    lead="Learn a letter, meet an animal. Trace the letter, connect the dots, color the friend, then scan the page and watch it come alive. 13 letters, ages 3–6. No app needed.",
+    lead="Letters and pencil control, without the battle. Trace the letter, connect the dots, color the animal friend, then scan the page and watch it come alive. 13 letters, ages 3–6. No app needed.",
     video=V+"real-scan-narwhal.mp4", poster=V+"real-scan-narwhal.jpg",
     video_note="Real phone scan of a page from the series (N is for Narwhal). Every A–M page works the same way.",
     grid_title="All 13 letters", grid=[(S+f"abc-{c}.jpg", f"{c.upper()} · {a}") for c, a in zip("abcdefghijklm", AM)],
@@ -64,7 +64,7 @@ PRODUCTS = {
     payhip="8MTQZ", etsy="4624410579", price="4.99",
     name="Alphabet Tracing N–Z That Comes Alive",
     kicker="13 letter pages · ages 3–6",
-    lead="Learn a letter, meet an animal. Trace the letter, connect the dots, color the friend, then scan the page and watch it come alive. 13 letters, ages 3–6. No app needed.",
+    lead="Letters and pencil control, without the battle. Trace the letter, connect the dots, color the animal friend, then scan the page and watch it come alive. 13 letters, ages 3–6. No app needed.",
     video=V+"real-scan-narwhal.mp4", poster=V+"real-scan-narwhal.jpg",
     video_note="Real phone, real page, no edits: N is for Narwhal, scanned with the magic camera.",
     grid_title="All 13 letters", grid=[(S+f"abc-{c}.jpg", f"{c.upper()} · {a.replace('_',' ')}") for c, a in zip("nopqrstuvwxyz", NZ)],
@@ -82,7 +82,7 @@ PRODUCTS = {
     payhip="ubg1k", etsy="4624717605", price="4.99",
     name="Number Tracing 1–20 That Comes Alive",
     kicker="20 number pages · ages 3–6",
-    lead="Count to 7 and the frog hops 7 times! Trace the number and its word, count the pictures, connect the dots, then scan the page and the animal hops the number, then dances.",
+    lead="Counting practice they actually ask for. Trace the number and its word, count the pictures, connect the dots, then scan the page: count to 7 and the frog hops 7 times!",
     video=V+"real-scan-duck.mp4", poster=V+"real-scan-duck.jpg",
     video_note="Real phone, real page, no edits: 2 is for Duck, scanned with the magic camera.",
     grid_title="All 20 numbers", grid=[(S+f"n{i}.jpg", f"{i} · {a}") for i, a in enumerate(N123, 1)],
@@ -102,7 +102,7 @@ PRODUCTS = {
     payhip="fFsvI", etsy="4624719417", price="9.99",
     name="Preschool Learning Bundle: ABC A–Z + Numbers 1–20",
     kicker="46 pages · ages 3–6 · save 33%",
-    lead="All 26 letters and numbers 1–20 in one download, and every page ends with a magic moment: the animal comes alive when you scan it. Save 33% compared with buying the sets separately.",
+    lead="Get ready for school with pages they want to finish. All 26 letters and numbers 1–20 build pencil control, letters and counting, and every page ends with a magic moment: the animal comes alive when you scan it. Save 33% compared with buying the sets separately.",
     video=V+"real-scan-narwhal.mp4", poster=V+"real-scan-narwhal.jpg",
     video_note="Real phone, real page, no edits: N is for Narwhal, scanned with the magic camera.",
     grid_title="All 46 pages", grid=[(S+f"abc-{c}.jpg", f"{c.upper()} · {a.replace('_',' ')}") for c, a in zip("abcdefghijklmnopqrstuvwxyz", AM + NZ)]
@@ -148,7 +148,7 @@ PRODUCTS = {
     payhip="nN8q0", etsy=None, price="4.99",
     name="Winter Animals Dot to Dot That Come Alive",
     kicker="15 dot-to-dot pages · ages 4–8",
-    lead="Connect the dots on 15 winter animals, from an easy seal to a tricky yak, and color them in. Then scan the page: the animal comes alive in your child's own colors, does its winter move, and snow falls on the screen.",
+    lead="A screen-light activity for snow days and long winter afternoons. Connect the dots on 15 winter animals, from an easy seal to a tricky yak, and color them in. Then scan the page: the animal comes alive in your child's own colors, does its winter move, and snow falls on the screen.",
     video=V+"winter-penguin.mp4", poster=V+"winter-penguin.jpg",
     video_note="Screen recording of the magic camera with a photo of a colored Penguin page: the penguin slides and snow falls.",
     grid_title="What's inside", grid=[(S+f"win-p{n}.jpg", c) for n, c in [
@@ -396,14 +396,20 @@ else if(/etsy\\.com/i.test(h)){{window.goatcounter.count({{path:'etsy/{p.get("et
 
 def overview():
     e = html.escape
-    order = ["christmas-eve-box", "christmas", "christmas-bingo", "winter-animals", "feelings", "learning-bundle", "abc-a-m", "abc-n-z", "123"]
+    groups = [("holidays", "Holidays & gifts", "Make the big days a little more magic, with almost no prep.", ["christmas-eve-box", "christmas", "christmas-bingo"]),
+              ("feelings", "Big feelings & calm down", "Help your child name a feeling and calm down, together with an animal friend.", ["feelings"]),
+              ("school", "Ready for school", "Pencil control, letters and counting, on pages they want to finish.", ["learning-bundle", "abc-a-m", "abc-n-z", "123"]),
+              ("busy", "Busy & screen-light", "For rainy days, snow days and long afternoons: an hour of drawing and coloring, then 30 seconds of magic.", ["winter-animals"])]
     cards = ""
-    for s in order:
-        p = PRODUCTS[s]
-        img = f"../img/shop/card-{s}.jpg"
-        cards += f'''<article class="pc"><a href="{s}/" class="pimg"><img src="{img}" alt="" loading="lazy" width="480" height="480"></a>
+    for gid, gt, gl, slugs in groups:
+        cards += f'<section class="grp" id="{gid}"><h2>{e(gt)}</h2><p class="glead">{e(gl)}</p><div class="pgrid">'
+        for s in slugs:
+            p = PRODUCTS[s]
+            img = f"../img/shop/card-{s}.jpg"
+            cards += f'''<article class="pc"><a href="{s}/" class="pimg"><img src="{img}" alt="" loading="lazy" width="480" height="480"></a>
 <div class="pbody"><span class="pk">{e(p["kicker"])}</span><h3><a href="{s}/">{e(p.get("short", p["name"]))}</a></h3>
 <div class="prow"><span class="price">€{p["price"]}</span><a class="btn sm" href="{s}/">Peek inside</a></div></div></article>'''
+        cards += '</div></section>'
     css = CSS.replace("../../", "../")
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -421,12 +427,15 @@ def overview():
 .prow .btn{{text-align:center}}
 .btn.sm{{padding:10px 16px 7px;font-size:17px;white-space:nowrap;box-shadow:0 4px 0 var(--ink)}}
 .pc .price{{font-size:30px}}
+.grp{{padding:34px 0 0}} .grp h2{{font-size:34px}} .glead{{color:var(--muted);margin:6px 0 0;max-width:640px}}
+.jump{{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0 0}} .jump a{{background:#fff;border:2px solid var(--ink);border-radius:30px;padding:8px 16px 6px;font-weight:700;text-decoration:none}}
 </style></head><body>
 <header><div class="wrap nav"><a href="../"><img src="../brand/lockup-ink.png" alt="MaryMarii" width="186" height="56"></a>
 <nav><a href="../#how">How it works</a><a href="../#free">Free page</a></nav></div></header>
 <main class="wrap"><div style="text-align:center;padding:40px 0 0"><h1>Printable pages that come alive</h1>
-<p class="lead" style="margin:12px auto 0;max-width:620px">Print at home, let them color, then scan and watch their drawing move. Instant download · no app · print as often as you like.</p></div>
-<div class="pgrid">{cards}</div></main>
+<p class="lead" style="margin:12px auto 0;max-width:640px">Paper first, then 30 seconds of magic. Your child draws, traces and colors; then a quick scan makes their drawing move. Instant download · no app · no account · print as often as you like.</p>
+<nav class="jump"><a href="#holidays">🎄 Holidays & gifts</a><a href="#feelings">💛 Big feelings</a><a href="#school">✏️ Ready for school</a><a href="#busy">❄️ Busy & screen-light</a></nav></div>
+{cards}<div style="height:60px"></div></main>
 <footer><div class="wrap"><span>© 2026 MaryMariiArt · Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe).</span></div></footer>
 <script data-goatcounter="https://marymarii.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body></html>
