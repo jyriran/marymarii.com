@@ -137,6 +137,30 @@ PRODUCTS = {
     title="Feelings Worksheets & Calm-Down Pack That Comes Alive · Printable for Kids 3–7",
     desc="Printable feelings pack for kids 3–7: 8 feeling pages, calm-down cards, a feelings scale and check-in chart. Scan a page and the animal breathes with your child. No app. A4 + US Letter PDF.",
   ),
+  "winter-animals": dict(
+    payhip="nN8q0", etsy=None, price="4.99",
+    name="Winter Animals Dot to Dot That Come Alive",
+    kicker="15 dot-to-dot pages · ages 4–8",
+    lead="Connect the dots on 15 winter animals, from an easy seal to a tricky yak, and color them in. Then scan the page: the animal comes alive in your child's own colors, does its winter move, and snow falls on the screen.",
+    video=V+"winter-penguin.mp4", poster=V+"winter-penguin.jpg",
+    video_note="Screen recording of the magic camera with a photo of a colored Penguin page: the penguin slides and snow falls.",
+    grid_title="What's inside", grid=[(S+f"win-p{n}.jpg", c) for n, c in [
+      (1,"Cover"),(2,"How it works"),(3,"Seal"),(4,"Beluga"),(5,"Penguin"),(6,"Orca"),(7,"Snow Hare"),(8,"Husky"),(9,"Arctic Fox"),(10,"Puffin"),
+      (11,"Snowy Owl"),(12,"Walrus"),(13,"Polar Bear"),(14,"Narwhal"),(15,"Reindeer"),(16,"Moose"),(17,"Yak"),(18,"Who lives in the snow?"),(19,"Color ideas"),(20,"Certificate")]],
+    included=["15 dot-to-dot pages, easy to tricky (30 to 64 dots, 1–4 stars)",
+              "On every page: name boxes, a small color picture, a winter fact and a QR code for the magic camera",
+              "\"Who lives in the snow?\" matching page, color ideas and a Winter Animal Expert certificate",
+              "2 PDF files: A4 and US Letter",
+              "Made for black-and-white printers"],
+    steps=[("Connect & color", "Connect the dots from 1 to the end, then color the animal. The stars show how tricky each page is."),
+           ("Scan", "Scan the QR code with the phone camera and point the phone at the page. No app needed."),
+           ("Watch it snow", "The animal comes alive in your child's colors, does its winter move, and snow falls on the screen.")],
+    faq=[("What age is it for?", "Ages 4–8. The easiest pages have about 30 dots, the trickiest 64."),
+         ("Is the artwork made with AI?", "No. All 15 animals are drawn with our own drawing code.")],
+    final="Make snow days a little more magic",
+    title="Winter Animals Dot to Dot That Come Alive · Printable Winter Activity for Kids 4–8",
+    desc="15 printable winter animal dot-to-dot pages for ages 4–8: penguin, polar bear, arctic fox and more. Scan a page and the animal comes alive while snow falls. No app. A4 + US Letter PDF.",
+  ),
   "christmas-eve-box": dict(
     payhip="kLe15", etsy="4626639011", etsy_label="Get the Eve Box + Bingo pack on Etsy ↗", price="5.99",
     name="Christmas Eve Box Activity Pack",
@@ -363,7 +387,7 @@ else if(/etsy\\.com/i.test(h)){{window.goatcounter.count({{path:'etsy/{p.get("et
 
 def overview():
     e = html.escape
-    order = ["christmas-eve-box", "christmas", "christmas-bingo", "feelings", "learning-bundle", "abc-a-m", "abc-n-z", "123"]
+    order = ["christmas-eve-box", "christmas", "christmas-bingo", "winter-animals", "feelings", "learning-bundle", "abc-a-m", "abc-n-z", "123"]
     cards = ""
     for s in order:
         p = PRODUCTS[s]
