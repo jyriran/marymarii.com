@@ -22,10 +22,11 @@ ABC_FAQ = [("What age is it for?", "Ages 3–6: preschool, kindergarten and home
 
 PRODUCTS = {
   "christmas": dict(
+    short="Christmas Dot to Dot",
     payhip="EGtDe", etsy="4623775202", price="4.99",
     name="Christmas Coloring Pages That Come Alive",
     kicker="15 dot-to-dot pages · ages 4–8",
-    lead="Your child connects the dots and colors the picture. Then you scan the page with your phone and their own drawing comes alive and dances. No app needed.",
+    lead="15 Christmas dot-to-dots, from a little hedgehog to a big polar bear. When the picture is colored in, scan it, and the drawing comes alive and dances in your child's own colors. No app needed.",
     video=V+"real-scan-bear.mp4", poster=V+"real-scan-bear.jpg",
     video_note="Real phone, real page, no edits: a colored Polar Bear page scanned with the magic camera.",
     grid_title="All 15 pages", grid=[(f"../../img/{k}-sm.jpg", n) for k, n in [
@@ -41,10 +42,11 @@ PRODUCTS = {
     desc="15 printable Christmas dot-to-dot coloring pages for kids ages 4–8. Color the page, scan it with your phone and watch it come alive. No app needed. A4 + US Letter PDF.",
   ),
   "abc-a-m": dict(
+    short="Alphabet A–M",
     payhip="ThytP", etsy="4624015371", price="4.99",
     name="Alphabet Tracing A–M That Comes Alive",
     kicker="13 letter pages · ages 3–6",
-    lead="Trace the letter, practice it on the lines, connect the dots on a friendly animal and color it. Then scan the page and the animal comes alive. No app needed.",
+    lead="Learn a letter, meet an animal. Trace the letter, connect the dots, color the friend, then scan the page and watch it come alive. 13 letters, ages 3–6. No app needed.",
     video=V+"real-scan-narwhal.mp4", poster=V+"real-scan-narwhal.jpg",
     video_note="Real phone scan of a page from the series (N is for Narwhal). Every A–M page works the same way.",
     grid_title="All 13 letters", grid=[(S+f"abc-{c}.jpg", f"{c.upper()} · {a}") for c, a in zip("abcdefghijklm", AM)],
@@ -58,10 +60,11 @@ PRODUCTS = {
     desc="13 printable letter tracing pages A–M for ages 3–6: stroke order, handwriting practice and a dot-to-dot animal that comes alive when you scan the page. No app. A4 + US Letter PDF.",
   ),
   "abc-n-z": dict(
+    short="Alphabet N–Z",
     payhip="8MTQZ", etsy="4624410579", price="4.99",
     name="Alphabet Tracing N–Z That Comes Alive",
     kicker="13 letter pages · ages 3–6",
-    lead="Trace the letter, practice it on the lines, connect the dots on a friendly animal and color it. Then scan the page and the animal comes alive. No app needed.",
+    lead="Learn a letter, meet an animal. Trace the letter, connect the dots, color the friend, then scan the page and watch it come alive. 13 letters, ages 3–6. No app needed.",
     video=V+"real-scan-narwhal.mp4", poster=V+"real-scan-narwhal.jpg",
     video_note="Real phone, real page, no edits: N is for Narwhal, scanned with the magic camera.",
     grid_title="All 13 letters", grid=[(S+f"abc-{c}.jpg", f"{c.upper()} · {a.replace('_',' ')}") for c, a in zip("nopqrstuvwxyz", NZ)],
@@ -75,10 +78,11 @@ PRODUCTS = {
     desc="13 printable letter tracing pages N–Z for ages 3–6: stroke order, handwriting practice and a dot-to-dot animal that comes alive when you scan the page. No app. A4 + US Letter PDF.",
   ),
   "123": dict(
+    short="Numbers 1–20",
     payhip="ubg1k", etsy="4624717605", price="4.99",
     name="Number Tracing 1–20 That Comes Alive",
     kicker="20 number pages · ages 3–6",
-    lead="Trace the number and its word, count the pictures, connect the dots and color the animal. Then scan the page: the animal hops as many times as the number, then dances.",
+    lead="Count to 7 and the frog hops 7 times! Trace the number and its word, count the pictures, connect the dots, then scan the page and the animal hops the number, then dances.",
     video=V+"real-scan-duck.mp4", poster=V+"real-scan-duck.jpg",
     video_note="Real phone, real page, no edits: 2 is for Duck, scanned with the magic camera.",
     grid_title="All 20 numbers", grid=[(S+f"n{i}.jpg", f"{i} · {a}") for i, a in enumerate(N123, 1)],
@@ -94,10 +98,11 @@ PRODUCTS = {
     desc="20 printable number tracing pages 1–20 for ages 3–6: trace, count and connect the dots. Scan the page and the animal hops and dances. No app. A4 + US Letter PDF.",
   ),
   "learning-bundle": dict(
+    short="Preschool Learning Bundle",
     payhip="fFsvI", etsy="4624719417", price="9.99",
     name="Preschool Learning Bundle: ABC A–Z + Numbers 1–20",
     kicker="46 pages · ages 3–6 · save 33%",
-    lead="The whole alphabet and numbers 1 to 20 in one download. Every page is a tracing page and a dot-to-dot animal that comes alive when you scan it.",
+    lead="All 26 letters and numbers 1–20 in one download, and every page ends with a magic moment: the animal comes alive when you scan it. Save 33% compared with buying the sets separately.",
     video=V+"real-scan-narwhal.mp4", poster=V+"real-scan-narwhal.jpg",
     video_note="Real phone, real page, no edits: N is for Narwhal, scanned with the magic camera.",
     grid_title="All 46 pages", grid=[(S+f"abc-{c}.jpg", f"{c.upper()} · {a.replace('_',' ')}") for c, a in zip("abcdefghijklmnopqrstuvwxyz", AM + NZ)]
@@ -112,10 +117,11 @@ PRODUCTS = {
     desc="46 printable tracing pages for ages 3–6: the whole alphabet and numbers 1–20, each with a dot-to-dot animal that comes alive when you scan the page. No app. A4 + US Letter PDF.",
   ),
   "feelings": dict(
+    short="My Feelings Friends",
     payhip="PIfFw", etsy=None, price="4.99",
     name="My Feelings Friends: Feelings & Calm-Down Pack",
     kicker="16 pages · ages 3–7",
-    lead="Name big feelings, find them in the body and calm down together. Trace the word, color the animal, then scan the page: the animal acts out the feeling and breathes slowly with your child.",
+    lead="Big feelings, a little help. Your child names the feeling, finds it in their body, then breathes slowly together with the animal they colored.",
     video=V+"feelings-breathe.mp4", poster=V+"feelings-breathe.jpg",
     video_note="Screen recording of the magic camera with a photo of a colored Happy Dog page: the dog shows the feeling, then leads slow breaths.",
     grid_title="What's inside", grid=[(S+f"feel-p{n}.jpg", c) for n, c in [
@@ -138,6 +144,7 @@ PRODUCTS = {
     desc="Printable feelings pack for kids 3–7: 8 feeling pages, calm-down cards, a feelings scale and check-in chart. Scan a page and the animal breathes with your child. No app. A4 + US Letter PDF.",
   ),
   "winter-animals": dict(
+    short="Winter Animals Dot to Dot",
     payhip="nN8q0", etsy=None, price="4.99",
     name="Winter Animals Dot to Dot That Come Alive",
     kicker="15 dot-to-dot pages · ages 4–8",
@@ -162,10 +169,11 @@ PRODUCTS = {
     desc="15 printable winter animal dot-to-dot pages for ages 4–8: penguin, polar bear, arctic fox and more. Scan a page and the animal comes alive while snow falls. No app. A4 + US Letter PDF.",
   ),
   "christmas-eve-box": dict(
+    short="Christmas Eve Box",
     payhip="kLe15", etsy="4626639011", etsy_label="Get the Eve Box + Bingo pack on Etsy ↗", price="5.99",
     name="Christmas Eve Box Activity Pack",
     kicker="42 pages · ages 3–8",
-    lead="A Christmas Eve the kids will remember, all evening long: a treasure hunt that leads to their Christmas Eve box, a reindeer hunt, picture bingo with a magic caller and dot-to-dot pages that come alive. Print at home, no app needed.",
+    lead="A Christmas Eve the kids will remember, all evening long: a treasure hunt that leads to their Christmas Eve box, a reindeer hunt, picture bingo with a magic caller and dot-to-dot pages that come alive. No app needed, and you can print it tonight.",
     video=V+"found-it.mp4", poster=V+"found-it.jpg",
     video_note="The last treasure clue has a QR code. Scan it and the phone celebrates: \"You found it!\"",
     grid_title="What's inside", grid=[(S+f"eb-p{n}.jpg", c) for n, c in [
@@ -189,6 +197,7 @@ PRODUCTS = {
     desc="A printable Christmas Eve box activity pack for kids 3–8: treasure hunt clues, a reindeer hunt, picture bingo with a magic caller and dot-to-dot pages that come alive. A4 + US Letter PDF.",
   ),
   "christmas-bingo": dict(
+    short="Christmas Bingo",
     payhip="ReEpa", etsy="4626639011", etsy_label="Get the Eve Box + Bingo pack on Etsy ↗", price="2.99",
     name="Christmas Bingo with a Magic Caller",
     kicker="12 picture cards · ages 3–8",
@@ -393,8 +402,8 @@ def overview():
         p = PRODUCTS[s]
         img = f"../img/shop/card-{s}.jpg"
         cards += f'''<article class="pc"><a href="{s}/" class="pimg"><img src="{img}" alt="" loading="lazy" width="480" height="480"></a>
-<div class="pbody"><span class="pk">{e(p["kicker"])}</span><h3><a href="{s}/">{e(p["name"])}</a></h3>
-<div class="prow"><span class="price">€{p["price"]}</span><a class="btn sm" href="{s}/">See the pages</a></div></div></article>'''
+<div class="pbody"><span class="pk">{e(p["kicker"])}</span><h3><a href="{s}/">{e(p.get("short", p["name"]))}</a></h3>
+<div class="prow"><span class="price">€{p["price"]}</span><a class="btn sm" href="{s}/">Peek inside</a></div></div></article>'''
     css = CSS.replace("../../", "../")
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -415,8 +424,8 @@ def overview():
 </style></head><body>
 <header><div class="wrap nav"><a href="../"><img src="../brand/lockup-ink.png" alt="MaryMarii" width="186" height="56"></a>
 <nav><a href="../#how">How it works</a><a href="../#free">Free page</a></nav></div></header>
-<main class="wrap"><div style="text-align:center;padding:40px 0 0"><h1>Pages that come alive</h1>
-<p class="lead" style="margin:12px auto 0;max-width:620px">Print, color, scan with your phone and watch the drawing move. Instant download, no app, no sign-up.</p></div>
+<main class="wrap"><div style="text-align:center;padding:40px 0 0"><h1>Printable pages that come alive</h1>
+<p class="lead" style="margin:12px auto 0;max-width:620px">Print at home, let them color, then scan and watch their drawing move. Instant download · no app · print as often as you like.</p></div>
 <div class="pgrid">{cards}</div></main>
 <footer><div class="wrap"><span>© 2026 MaryMariiArt · Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe).</span></div></footer>
 <script data-goatcounter="https://marymarii.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
