@@ -145,7 +145,7 @@ PRODUCTS = {
   ),
   "winter-animals": dict(
     short="Winter Animals Dot to Dot",
-    payhip="nN8q0", etsy=None, price="4.99",
+    payhip="nN8q0", etsy="4628162625", price="4.99",
     name="Winter Animals Dot to Dot That Come Alive",
     kicker="15 dot-to-dot pages · ages 4–8",
     lead="A screen-light activity for snow days and long winter afternoons. Connect the dots on 15 winter animals, from an easy seal to a tricky yak, and color them in. Then scan the page: the animal comes alive in your child's own colors, does its winter move, and snow falls on the screen.",
@@ -399,7 +399,7 @@ def overview():
     groups = [("holidays", "Holidays & gifts", "Make the big days a little more magic, with almost no prep.", ["christmas-eve-box", "christmas", "christmas-bingo"]),
               ("feelings", "Big feelings & calm down", "Help your child name a feeling and calm down, together with an animal friend.", ["feelings"]),
               ("school", "Ready for school", "Pencil control, letters and counting, on pages they want to finish.", ["learning-bundle", "abc-a-m", "abc-n-z", "123"]),
-              ("busy", "Busy & screen-light", "For rainy days, snow days and long afternoons: an hour of drawing and coloring, then 30 seconds of magic.", ["winter-animals"])]
+              ("busy", "Busy & screen-light", "For rainy days, snow days and long afternoons: paper first, then 30 seconds of magic.", ["winter-animals"])]
     cards = ""
     for gid, gt, gl, slugs in groups:
         cards += f'<section class="grp" id="{gid}"><h2>{e(gt)}</h2><p class="glead">{e(gl)}</p><div class="pgrid">'
