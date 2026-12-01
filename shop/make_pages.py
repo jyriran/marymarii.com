@@ -118,7 +118,7 @@ PRODUCTS = {
   ),
   "feelings": dict(
     short="My Feelings Friends",
-    payhip="PIfFw", etsy=None, price="4.99",
+    payhip="PIfFw", etsy="4628099771", price="4.99",
     name="My Feelings Friends: Feelings & Calm-Down Pack",
     kicker="16 pages · ages 3–7",
     lead="Big feelings, a little help. Your child names the feeling, finds it in their body, then breathes slowly together with the animal they colored.",
