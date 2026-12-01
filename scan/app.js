@@ -15,12 +15,16 @@ Object.assign(NAMES, {'n1': 'Dinosaur', 'n2': 'Duck', 'n3': 'Crab', 'n4': 'Ladyb
 /* My Feelings Friends: ?s=feel-happy … feel-calm */
 Object.assign(NAMES, {'w-seal': 'Seal', 'w-beluga': 'Beluga', 'w-penguin': 'Penguin', 'w-orca': 'Orca', 'w-snow-hare': 'Snow Hare', 'w-husky': 'Husky', 'w-arctic-fox': 'Arctic Fox', 'w-puffin': 'Puffin', 'w-snowy-owl': 'Snowy Owl', 'w-walrus': 'Walrus', 'w-polar-bear': 'Polar Bear', 'w-narwhal': 'Narwhal', 'w-reindeer': 'Reindeer', 'w-moose': 'Moose', 'w-yak': 'Yak'});
 Object.assign(NAMES, {'feel-happy': 'Happy Dog', 'feel-sad': 'Sad Hippo', 'feel-angry': 'Angry Bear', 'feel-scared': 'Scared Mouse', 'feel-worried': 'Worried Koala', 'feel-excited': 'Excited Bunny', 'feel-proud': 'Proud Lion', 'feel-calm': 'Calm Cat'});
+/* Kindness & Friendship: ?s=k-share … k-me (a short kindness story plays in the child's colors) */
+Object.assign(NAMES, {'k-share': 'Sharing Bear', 'k-turns': 'Taking Turns Bunny', 'k-help': 'Helpful Dog', 'k-sorry': 'Sorry Cat', 'k-thanks': 'Thank-you Mouse', 'k-play': 'Friendly Fox',
+  'k-listen': 'Listening Koala', 'k-gentle': 'Gentle Lamb', 'k-hug': 'Huggy Panda', 'k-cheer': 'Cheering Lion', 'k-home': 'Helpful Pig', 'k-me': 'Kind-to-me Raccoon'});
 const sheetKey = NAMES[params.get('s')] ? params.get('s') : 'penguin';
 const paperSize = params.get('size') === 'letter' ? 'letter' : 'a4';
 const IS_ABC = sheetKey.startsWith('abc-');
 const IS_123 = /^n\d+$/.test(sheetKey);
 const IS_FEEL = sheetKey.startsWith('feel-');
 const IS_WINTER = sheetKey.startsWith('w-');
+const IS_KIND = sheetKey.startsWith('k-') && !!window.KindStory;
 /* winter pages: each animal's own winter move first, then the usual acts; snow falls while it's alive */
 const WIN_ACT = { 'w-seal': 'boing', 'w-beluga': 'sway', 'w-penguin': 'slide', 'w-orca': 'bigspin', 'w-snow-hare': 'hop2', 'w-husky': 'wiggle', 'w-arctic-fox': 'hop',
   'w-puffin': 'wobble', 'w-snowy-owl': 'tilt', 'w-walrus': 'yawn', 'w-polar-bear': 'shiver', 'w-narwhal': 'sway', 'w-reindeer': 'hop', 'w-moose': 'stretch', 'w-yak': 'jingle' };
@@ -643,6 +647,52 @@ function animateBubble(dt) {
   bubble.scale.setScalar(Math.min(s, 1.06));
 }
 
+/* ---------- Kindness pages: the story is drawn live on a canvas that stands up on the page ---------- */
+let kindG = null, kindCanvas = null, kindCtx = null, kindTex = null, kindT = 0, kindColors = null;
+const KC_W = 720, KC_H = 900, KC_K = KC_W / 1080;
+function hexOf(r, g, b) { return '#' + [r, g, b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join(''); }
+function kindSampleColors() {
+  // the child's main crayon color: median of the colored sample points inside the animal's body
+  if (!data.samples || !rt) return null;
+  const w = rt.width, h = rt.height, px = new Uint8Array(w * h * 4), cols = [];
+  renderer.readRenderTargetPixels(rt, 0, 0, w, h, px);
+  for (const [x, y] of data.samples) {
+    const u = regionUV(x, y), ix = Math.min(w - 1, Math.max(0, Math.round(u.x * w))), iy = Math.min(h - 1, Math.max(0, Math.round(u.y * h)));
+    const i = (iy * w + ix) * 4, r = px[i], g = px[i + 1], b = px[i + 2], hi = Math.max(r, g, b), lo = Math.min(r, g, b);
+    if (hi - lo > 26 && hi > 60) cols.push([r, g, b]);
+  }
+  if (cols.length < data.samples.length * 0.2) return null;          // not colored (or pale): keep the friendly default colors
+  const med = k => cols.map(c => c[k]).sort((a, b) => a - b)[cols.length >> 1];
+  let [r, g, b] = [med(0), med(1), med(2)];
+  const m = (r + g + b) / 3; r = m + (r - m) * 1.25; g = m + (g - m) * 1.25; b = m + (b - m) * 1.25;   // crayon looks paler on camera
+  const main = hexOf(r, g, b);
+  return { main, dark: KindStory.darken(main, 0.35) };
+}
+function kindShow() {
+  if (!kindG) {
+    kindCanvas = document.createElement('canvas'); kindCanvas.width = KC_W; kindCanvas.height = KC_H;
+    kindCtx = kindCanvas.getContext('2d');
+    kindTex = new THREE.CanvasTexture(kindCanvas); kindTex.colorSpace = THREE.NoColorSpace;
+    const pw = 1.0, ph = pw * KC_H / KC_W;
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: kindTex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    plane.position.y = ph * (0.5 - (1350 - 1060) / 1350);          // the story's floor line sits on the page
+    kindG = new THREE.Group(); kindG.add(plane); kindG.renderOrder = 10; plane.renderOrder = 10;
+    anchor.add(kindG); KindStory.setBanner(300);
+  }
+  kindColors = kindSampleColors(); kindT = 0; kindG.visible = true;
+}
+function kindStep(dt, standAngleNow) {
+  kindT += dt;
+  const B0 = toLocal(...data.base);
+  kindG.position.set(0, B0.y, 0.004);
+  kindG.rotation.x = standAngleNow;
+  KindStory.use(kindCtx);
+  kindCtx.setTransform(1, 0, 0, 1, 0, 0); kindCtx.clearRect(0, 0, KC_W, KC_H);
+  kindCtx.setTransform(KC_K, 0, 0, KC_K, 0, 0);
+  try { KindStory.frame(sheetKey.slice(2), kindT, kindColors); } catch (e) { console.warn(e); }
+  kindTex.needsUpdate = true;
+}
+
 /* ---------- state machine ---------- */
 let state = 'idle', stateT = 0, hasTexture = false, popT = 0, standAngle = 0.9;
 function setState(s) {
@@ -655,6 +705,7 @@ function setState(s) {
   $('rec').disabled = !(s === 'alive');
   if (IS_FEEL) $('feel').hidden = s !== 'alive';
   if (IS_WINTER) $('snow').classList.toggle('on', s === 'alive');
+  if (IS_KIND && kindG && s !== 'alive') kindG.visible = false;
   if (s === 'alive') { popT = 0; resetToon(); countDone = false; counters.forEach(sp => root.remove(sp)); counters = []; }
 }
 
@@ -864,10 +915,10 @@ function animate(now) {
   const dt = Math.min(0.1, (now - (animate.last || now)) / 1000); animate.last = now;
   if (state === 'alive') animateBubble(dt);
 
-  if (state === 'scanning' && tracked) setState(hasTexture ? 'alive' : 'capturing');
+  if (state === 'scanning' && tracked) { setState(hasTexture ? 'alive' : 'capturing'); if (IS_KIND && kindG && state === 'alive') kindG.visible = true; }
   if (state === 'capturing') {
     if (!tracked) { setState('scanning'); }
-    else { extract(); if (now - stateT > 1300) { hasTexture = true; finalizeCutout(); setState('alive'); if (NAME_READING) readName(); } }
+    else { extract(); if (now - stateT > 1300) { hasTexture = true; finalizeCutout(); setState('alive'); if (IS_KIND) kindShow(); if (NAME_READING) readName(); } }
   }
   if (state === 'alive' && !visible) setState('scanning');
 
@@ -888,6 +939,7 @@ function animate(now) {
     root.scale.setScalar(1.07);
     root.rotation.y = 0.28 * Math.sin(t * 0.9) * Math.min(1, TOON.stand);   // a slow turn shows off the thickness
     root.visible = true; shadow.visible = true;
+    if (IS_KIND) { root.visible = false; shadow.visible = false; kindStep(dt * 0.9, Math.min(1.35, standAngle * Math.min(1, TOON.stand) + 0.15)); }
     patchMat.uniforms.uOpacity.value = Math.min(0.96, popT * 2);
     const d = Math.min(1, Math.max(0, popT - 0.4) / 0.6), beat = t * SLOW * 2 * Math.PI * 1.15;
     const busy = TOON.act ? 0.45 : 1;   // parts calm down while the body performs, then flop on landings
@@ -1019,7 +1071,7 @@ async function usePhoto(file) {
 $('photo-btn').addEventListener('click', () => $('file').click());
 $('photo-btn2').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) usePhoto(f); e.target.value = ''; });
-$('again').addEventListener('click', () => { hasTexture = false; hideBubble(); if (IS_FEEL) resetFeel(); winterDone = false; setState('scanning'); });
+$('again').addEventListener('click', () => { hasTexture = false; hideBubble(); if (IS_FEEL) resetFeel(); winterDone = false; kindT = 0; if (kindG) kindG.visible = false; setState('scanning'); });
 if (IS_WINTER) {   // gentle snowfall over the camera view
   const sn = $('snow');
   for (let i = 0; i < 40; i++) {
