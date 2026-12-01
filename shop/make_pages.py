@@ -145,7 +145,7 @@ PRODUCTS = {
   ),
   "kindness": dict(
     short="Kindness & Friendship",
-    payhip="TODO", etsy=None, price="4.99",
+    payhip="TODO", etsy="4629898889", price="4.99",
     name="Kindness & Friendship Pages That Come Alive",
     kicker="12 kind ideas · 17 pages · ages 4–8",
     lead="Teach kindness without lectures. Each page has one kind idea, like sharing, saying sorry or asking before a hug. Your child connects the dots and colors the animal, you talk about the idea together, then scan the page: the friends act it out, in your child's own colors.",
