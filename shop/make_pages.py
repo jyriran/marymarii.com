@@ -171,7 +171,7 @@ PRODUCTS = {
   ),
   "move": dict(
     short="Move Like the Animals",
-    payhip="TODO", etsy=None, price="4.99",
+    payhip="4Ul9M", etsy=None, price="4.99",
     name="Move Like the Animals – Activity Pages That Come Alive",
     kicker="12 animal moves · 16 pages · ages 3–8",
     lead="Get the wiggles out. Your child connects the dots and colors the animal, then scans the page: the animal shows its move, hops, stomps or waddles, and counts to 5 so your child can do it too. A screen moment that gets kids moving, not sitting.",
