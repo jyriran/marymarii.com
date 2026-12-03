@@ -169,6 +169,33 @@ PRODUCTS = {
     title="Kindness & Friendship Activity Pages That Come Alive · Printable SEL for Kids 4–8",
     desc="12 printable kindness pages for ages 4–8: sharing, saying sorry, taking turns and more. Connect the dots, color, then scan: the friends act it out. No app. A4 + US Letter PDF.",
   ),
+  "move": dict(
+    short="Move Like the Animals",
+    payhip="TODO", etsy=None, price="4.99",
+    name="Move Like the Animals – Activity Pages That Come Alive",
+    kicker="12 animal moves · 16 pages · ages 3–8",
+    lead="Get the wiggles out. Your child connects the dots and colors the animal, then scans the page: the animal shows its move, hops, stomps or waddles, and counts to 5 so your child can do it too. A screen moment that gets kids moving, not sitting.",
+    video=V+"move-frog.mp4", poster=V+"move-frog.jpg",
+    video_note="Animation of the Jumping Frog move that plays in the magic camera when the page is scanned.",
+    grid_title="What's inside", grid=[(S+f"move-p{n}.jpg", c) for n, c in [
+      (1,"Cover"),(2,"How it works"),(3,"Bunny hop"),(4,"Frog jump"),(5,"Flamingo balance"),(6,"Bear walk"),(7,"Crab walk"),(8,"Elephant stomp"),
+      (9,"Monkey climb"),(10,"Penguin waddle"),(11,"Giraffe stretch"),(12,"Cat stretch"),(13,"Owl flap"),(14,"Turtle walk"),(15,"Move dice"),(16,"Certificate")]],
+    included=["12 animal move pages: bunny hop, frog jump, flamingo balance, bear walk, crab walk, elephant stomp, monkey climb, penguin waddle, giraffe stretch, cat stretch, owl flap and turtle walk",
+              "On every page: a dot-to-dot animal (30 to 38 dots), how to do the move, 5 circles to color as you count, and a QR code for the magic camera",
+              "Two cut-out move dice and a Super Mover certificate",
+              "A how-it-works page with safety tips for grown-ups",
+              "2 PDF files: A4 and US Letter",
+              "Made for black-and-white printers"],
+    steps=[("Connect & color", "Connect the dots and color the animal."),
+           ("Scan", "Scan the QR code with the phone camera and point the phone at the page. No app needed."),
+           ("Move together", "The animal shows its move in your child's colors and counts to 5. Then it's your child's turn!")],
+    faq=[("What age is it for?", "Ages 3–8: at home, in class or as a brain break."),
+         ("Do I need a lot of space?", "No. A small clear spot on the floor is enough. Clear away toys and take socks off on slippery floors."),
+         ("Is the artwork made with AI?", "No. The animals and their moves are drawn with our own drawing code.")],
+    final="Turn wiggles into a game",
+    title="Move Like the Animals – Printable Movement Activity Pages for Kids 3–8 That Come Alive",
+    desc="12 printable animal move pages for ages 3–8: hop, stomp, waddle and stretch. Connect the dots, color, then scan: the animal shows the move. No app. A4 + US Letter PDF.",
+  ),
   "winter-animals": dict(
     short="Winter Animals Dot to Dot",
     payhip="nN8q0", etsy="4628162625", price="4.99",
@@ -426,7 +453,7 @@ def overview():
               ("feelings", "Big feelings & calm down", "Help your child name a feeling and calm down, together with an animal friend.", ["feelings"]),
               ("kindness", "Kindness & friends", "Teach kindness without lectures: one kind idea per page, and the friends act it out.", ["kindness"]),
               ("school", "Ready for school", "Pencil control, letters and counting, on pages they want to finish.", ["learning-bundle", "abc-a-m", "abc-n-z", "123"]),
-              ("busy", "Busy & screen-light", "For rainy days, snow days and long afternoons: paper first, then 30 seconds of magic.", ["winter-animals"])]
+              ("busy", "Busy & screen-light", "For rainy days, snow days and long afternoons: paper first, then 30 seconds of magic.", ["winter-animals", "move"])]
     cards = ""
     for gid, gt, gl, slugs in groups:
         cards += f'<section class="grp" id="{gid}"><h2>{e(gt)}</h2><p class="glead">{e(gl)}</p><div class="pgrid">'
