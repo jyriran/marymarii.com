@@ -18,13 +18,16 @@ Object.assign(NAMES, {'feel-happy': 'Happy Dog', 'feel-sad': 'Sad Hippo', 'feel-
 /* Kindness & Friendship: ?s=k-share … k-me (a short kindness story plays in the child's colors) */
 Object.assign(NAMES, {'k-share': 'Sharing Bear', 'k-turns': 'Taking Turns Bunny', 'k-help': 'Helpful Dog', 'k-sorry': 'Sorry Cat', 'k-thanks': 'Thank-you Mouse', 'k-play': 'Friendly Fox',
   'k-listen': 'Listening Koala', 'k-gentle': 'Gentle Lamb', 'k-hug': 'Huggy Panda', 'k-cheer': 'Cheering Lion', 'k-home': 'Helpful Pig', 'k-me': 'Kind-to-me Raccoon'});
+Object.assign(NAMES, {'m-bunny': 'Hopping Bunny', 'm-frog': 'Jumping Frog', 'm-flamingo': 'Balancing Flamingo', 'm-bear': 'Walking Bear', 'm-crab': 'Sideways Crab', 'm-elephant': 'Stomping Elephant',
+  'm-monkey': 'Climbing Monkey', 'm-penguin': 'Waddling Penguin', 'm-giraffe': 'Stretchy Giraffe', 'm-cat': 'Stretchy Cat', 'm-owl': 'Flapping Owl', 'm-turtle': 'Slow Turtle'});
 const sheetKey = NAMES[params.get('s')] ? params.get('s') : 'penguin';
 const paperSize = params.get('size') === 'letter' ? 'letter' : 'a4';
 const IS_ABC = sheetKey.startsWith('abc-');
 const IS_123 = /^n\d+$/.test(sheetKey);
 const IS_FEEL = sheetKey.startsWith('feel-');
 const IS_WINTER = sheetKey.startsWith('w-');
-const IS_KIND = sheetKey.startsWith('k-') && !!window.KindStory;
+const STORY = sheetKey.startsWith('m-') ? window.MoveStory : sheetKey.startsWith('k-') ? window.KindStory : null;
+const IS_KIND = !!STORY;   // story mode: Kindness (k-*) and Move Like the Animals (m-*)
 /* winter pages: each animal's own winter move first, then the usual acts; snow falls while it's alive */
 const WIN_ACT = { 'w-seal': 'boing', 'w-beluga': 'sway', 'w-penguin': 'slide', 'w-orca': 'bigspin', 'w-snow-hare': 'hop2', 'w-husky': 'wiggle', 'w-arctic-fox': 'hop',
   'w-puffin': 'wobble', 'w-snowy-owl': 'tilt', 'w-walrus': 'yawn', 'w-polar-bear': 'shiver', 'w-narwhal': 'sway', 'w-reindeer': 'hop', 'w-moose': 'stretch', 'w-yak': 'jingle' };
@@ -666,7 +669,7 @@ function kindSampleColors() {
   let [r, g, b] = [med(0), med(1), med(2)];
   const m = (r + g + b) / 3; r = m + (r - m) * 1.25; g = m + (g - m) * 1.25; b = m + (b - m) * 1.25;   // crayon looks paler on camera
   const main = hexOf(r, g, b);
-  return { main, dark: KindStory.darken(main, 0.35) };
+  return { main, dark: STORY.darken(main, 0.35) };
 }
 function kindShow() {
   if (!kindG) {
@@ -677,7 +680,7 @@ function kindShow() {
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: kindTex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     plane.position.y = ph * (0.5 - (1350 - 1060) / 1350);          // the story's floor line sits on the page
     kindG = new THREE.Group(); kindG.add(plane); kindG.renderOrder = 10; plane.renderOrder = 10;
-    anchor.add(kindG); KindStory.setBanner(300);
+    anchor.add(kindG); STORY.setBanner(300);
   }
   kindColors = kindSampleColors(); kindT = 0; kindG.visible = true;
 }
@@ -686,10 +689,10 @@ function kindStep(dt, standAngleNow) {
   const B0 = toLocal(...data.base);
   kindG.position.set(0, B0.y, 0.004);
   kindG.rotation.x = standAngleNow;
-  KindStory.use(kindCtx);
+  STORY.use(kindCtx);
   kindCtx.setTransform(1, 0, 0, 1, 0, 0); kindCtx.clearRect(0, 0, KC_W, KC_H);
   kindCtx.setTransform(KC_K, 0, 0, KC_K, 0, 0);
-  try { KindStory.frame(sheetKey.slice(2), kindT, kindColors); } catch (e) { console.warn(e); }
+  try { STORY.frame(sheetKey.slice(2), kindT, kindColors); } catch (e) { console.warn(e); }
   kindTex.needsUpdate = true;
 }
 
