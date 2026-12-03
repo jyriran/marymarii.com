@@ -143,6 +143,32 @@ PRODUCTS = {
     title="Feelings Worksheets & Calm-Down Pack That Comes Alive · Printable for Kids 3–7",
     desc="Printable feelings pack for kids 3–7: 8 feeling pages, calm-down cards, a feelings scale and check-in chart. Scan a page and the animal breathes with your child. No app. A4 + US Letter PDF.",
   ),
+  "kindness": dict(
+    short="Kindness & Friendship",
+    payhip="Kf3S7", etsy="4629898889", price="4.99",
+    name="Kindness & Friendship Pages That Come Alive",
+    kicker="12 kind ideas · 17 pages · ages 4–8",
+    lead="Teach kindness without lectures. Each page has one kind idea, like sharing, saying sorry or asking before a hug. Your child connects the dots and colors the animal, you talk about the idea together, then scan the page: the friends act it out, in your child's own colors.",
+    video=V+"kindness-sorry.mp4", poster=V+"kindness-sorry.jpg",
+    video_note="Animation of the Sorry Cat story that plays in the magic camera when the page is scanned.",
+    grid_title="What's inside", grid=[(S+f"kind-p{n}.jpg", c) for n, c in [
+      (1,"Cover"),(2,"How it works"),(3,"Sharing Bear"),(4,"Taking Turns Bunny"),(5,"Helpful Dog"),(6,"Sorry Cat"),(7,"Thank-you Mouse"),(8,"Friendly Fox"),
+      (9,"Listening Koala"),(10,"Gentle Lamb"),(11,"Huggy Panda"),(12,"Cheering Lion"),(13,"Helpful Pig"),(14,"Kind-to-me Raccoon"),(15,"My Kindness Chart"),(16,"Friendship cards"),(17,"Kindness Superstar certificate")]],
+    included=["12 kind-idea pages: sharing, taking turns, helping a friend, saying sorry, saying thank you, inviting to play, listening, being gentle, asking before a hug, cheering friends on, helping at home and being kind to yourself",
+              "On every page: a dot-to-dot animal (34 to 40 dots), the kind idea, a question to talk about, a line to fill in and a QR code for the magic camera",
+              "A kindness chart, friendship cards to color, cut and give, and a Kindness Superstar certificate",
+              "2 PDF files: A4 and US Letter",
+              "Made for black-and-white printers"],
+    steps=[("Connect & color", "Connect the dots, color the animal, then talk about the kind idea and fill in the line together."),
+           ("Scan", "Scan the QR code with the phone camera and point the phone at the page. No app needed."),
+           ("Watch them act it out", "The animal comes alive in your child's colors and acts out the kind idea with a friend, then asks your child a question.")],
+    faq=[("What age is it for?", "Ages 4–8: at home, in class or in a homeschool morning."),
+         ("Do I need to print in color?", "No. The pages are made for black-and-white printers, and your child adds the color."),
+         ("Is the artwork made with AI?", "No. The animals and their stories are drawn with our own drawing code.")],
+    final="Make kindness something they want to practice",
+    title="Kindness & Friendship Activity Pages That Come Alive · Printable SEL for Kids 4–8",
+    desc="12 printable kindness pages for ages 4–8: sharing, saying sorry, taking turns and more. Connect the dots, color, then scan: the friends act it out. No app. A4 + US Letter PDF.",
+  ),
   "winter-animals": dict(
     short="Winter Animals Dot to Dot",
     payhip="nN8q0", etsy="4628162625", price="4.99",
@@ -398,6 +424,7 @@ def overview():
     e = html.escape
     groups = [("holidays", "Holidays & gifts", "Make the big days a little more magic, with almost no prep.", ["christmas-eve-box", "christmas", "christmas-bingo"]),
               ("feelings", "Big feelings & calm down", "Help your child name a feeling and calm down, together with an animal friend.", ["feelings"]),
+              ("kindness", "Kindness & friends", "Teach kindness without lectures: one kind idea per page, and the friends act it out.", ["kindness"]),
               ("school", "Ready for school", "Pencil control, letters and counting, on pages they want to finish.", ["learning-bundle", "abc-a-m", "abc-n-z", "123"]),
               ("busy", "Busy & screen-light", "For rainy days, snow days and long afternoons: paper first, then 30 seconds of magic.", ["winter-animals"])]
     cards = ""
@@ -434,7 +461,7 @@ def overview():
 <nav><a href="../#how">How it works</a><a href="../#free">Free page</a></nav></div></header>
 <main class="wrap"><div style="text-align:center;padding:40px 0 0"><h1>Printable pages that come alive</h1>
 <p class="lead" style="margin:12px auto 0;max-width:640px">Paper first, then 30 seconds of magic. Your child draws, traces and colors; then a quick scan makes their drawing move. Instant download · no app · no account · print as often as you like.</p>
-<nav class="jump"><a href="#holidays">🎄 Holidays & gifts</a><a href="#feelings">💛 Big feelings</a><a href="#school">✏️ Ready for school</a><a href="#busy">❄️ Busy & screen-light</a></nav></div>
+<nav class="jump"><a href="#holidays">🎄 Holidays & gifts</a><a href="#feelings">💛 Big feelings</a><a href="#kindness">🤝 Kindness</a><a href="#school">✏️ Ready for school</a><a href="#busy">❄️ Busy & screen-light</a></nav></div>
 {cards}<div style="height:60px"></div></main>
 <footer><div class="wrap"><span>© 2026 MaryMariiArt · Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe).</span></div></footer>
 <script data-goatcounter="https://marymarii.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
