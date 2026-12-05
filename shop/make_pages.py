@@ -516,7 +516,7 @@ def page(slug, p):
   </div></section>
 </main>
 <div class="bar"><span>{e(h1)} · €{p['price']}</span><a class="btn payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy now</a></div>
-<footer><div class="wrap"><span>© 2026 MaryMariiArt, Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe).</span></div></footer>
+<footer><div class="wrap"><span>© 2026 MaryMariiArt, Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe). <a href="#" onclick="mmConsent();return false">Cookie settings</a></span></div></footer>
 <script src="https://payhip.com/payhip.js" async></script>
 <script>
 document.addEventListener('click',function(e){{var a=e.target.closest&&e.target.closest('a[href]');if(!a||!window.goatcounter||!window.goatcounter.count)return;var h=a.getAttribute('href');
@@ -524,6 +524,7 @@ if(/payhip\\.com\\/b\\//.test(h)){{window.goatcounter.count({{path:'buy/{slug}',
 else if(/etsy\\.com/i.test(h)){{window.goatcounter.count({{path:'etsy/{p.get("etsy")}',title:'Etsy link (product page)',event:true}});}}}});
 </script>
 <script data-goatcounter="https://marymarii.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="../../consent.js" defer></script>
 </body>
 </html>
 """
@@ -573,6 +574,7 @@ def overview():
 {cards}<div style="height:60px"></div></main>
 <footer><div class="wrap"><span>© 2026 MaryMariiArt · Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe).</span></div></footer>
 <script data-goatcounter="https://marymarii.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="../consent.js" defer></script>
 </body></html>
 """
 

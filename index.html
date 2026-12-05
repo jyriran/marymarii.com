@@ -570,7 +570,7 @@ dialog img { width: 100%; height: auto; }
   </div>
   <div class="wrap small">
     <span>© 2026 MaryMariiArt · Blissena OÜ, Estonia</span>
-    <span>This site uses no cookies and collects no personal data.</span>
+    <span>Ad measurement (Meta Pixel) only runs if you allow it. The kids&#39; magic camera pages never track anything. <a href="#" onclick="mmConsent();return false">Cookie settings</a></span>
   </div>
 </footer>
 
@@ -795,5 +795,6 @@ else if(/^shop\//.test(h)){window.goatcounter.count({path:'shop-link/'+(h.replac
 else if(/etsy\.com/i.test(h)){var m=h.match(/listing\/(\d+)/);window.goatcounter.count({path:'etsy/'+(m?m[1]:'shop'),title:(a.textContent||'').trim().slice(0,60)||'Etsy link',event:true});}});
 </script>
 <script data-goatcounter="https://marymarii.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="consent.js" defer></script>
 </body>
 </html>
