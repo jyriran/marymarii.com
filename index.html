@@ -29,14 +29,14 @@
 :root {
   /* layout idea: the whole page is a sheet of dot paper; numbered dots join the sections the way they join a drawing */
   color-scheme: light;
-  --paper: #fbf7f1;
-  --ink: #2a1c15;
-  --muted: #6d5d53;
-  --red: #d65f50;
-  --blush: #f4e5dd;
-  --teal: #8cbdb5;
-  --sun: #ecc06a;
-  --grid: #e9dfd3;
+  --paper: #F3F7FF;
+  --ink: #1C2541;
+  --muted: #55617A;
+  --red: #FF5A3C;
+  --blush: #FFE6DF;
+  --teal: #3FB5A4;
+  --sun: #FFC83A;
+  --grid: #D9E3F4;
   --card: #ffffff;
   --display: "Gluten", "Comic Sans MS", cursive;
   --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -138,10 +138,10 @@ p { margin: 0; }
 
 /* bundle */
 .bundle { background: var(--ink); color: var(--paper); border-radius: 34px; padding: 56px clamp(20px, 4vw, 56px); }
-.bundle .lede { color: #d9cbbf; }
+.bundle .lede { color: #C8D2E6; }
 .chip { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: .85rem; padding: 6px 14px; border-radius: 999px; background: var(--sun); color: var(--ink); margin-bottom: 14px; }
 .bundle-meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 26px; }
-.bundle-meta span { border: 1.5px solid #5a4a40; border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: .92rem; color: #eadfd5; }
+.bundle-meta span { border: 1.5px solid #3A4566; border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: .92rem; color: #DCE4F2; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .filters button { font: 700 .92rem var(--body); padding: 8px 16px; border-radius: 999px; border: 1.5px solid #6c5a4e; background: transparent; color: var(--paper); cursor: pointer; }
 .filters button[aria-pressed="true"] { background: var(--paper); color: var(--ink); border-color: var(--paper); }
@@ -156,7 +156,7 @@ p { margin: 0; }
 .stars s { color: var(--grid); text-decoration: none; }
 .bundle-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 32px; }
 .bundle-cta .btn { border-color: var(--paper); box-shadow: 0 2px 0 var(--paper); background: var(--paper); color: var(--ink); }
-.bundle-cta p { color: #d9cbbf; font-size: .95rem; }
+.bundle-cta p { color: #C8D2E6; font-size: .95rem; }
 
 /* who */
 .who { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -195,10 +195,10 @@ p { margin: 0; }
 .next { text-align: center; padding: 70px 0 90px; }
 .next .mark { width: 78px; margin: 0 auto 18px; opacity: .9; }
 .next p { color: var(--muted); margin: 14px auto 26px; max-width: 36em; }
-footer { background: var(--ink); color: #d9cbbf; padding: 56px 0 40px; font-size: .92rem; }
+footer { background: var(--ink); color: #C8D2E6; padding: 56px 0 40px; font-size: .92rem; }
 footer .brand { display: grid; justify-items: center; gap: 10px; margin-bottom: 34px; text-align: center; }
 footer .brand img { width: 150px; height: auto; }
-footer .brand p { color: #d9cbbf; }
+footer .brand p { color: #C8D2E6; }
 footer .wrap.small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; border-top: 1px solid #4a3a30; padding-top: 22px; }
 
 /* lightbox */
@@ -311,7 +311,7 @@ dialog img { width: 100%; height: auto; }
 .topbar { position: sticky; top: 0; z-index: 50; transition: background-color .35s, box-shadow .35s, backdrop-filter .35s; }
 .topbar .nav { transition: padding .35s; }
 .topbar .logo img { transition: height .35s; }
-.topbar.scrolled { background: rgba(251,247,241,.82); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); box-shadow: 0 1px 0 var(--grid); }
+.topbar.scrolled { background: rgba(243,247,255,.85); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); box-shadow: 0 1px 0 var(--grid); }
 .topbar.scrolled .nav { padding: 10px 0; }
 .topbar.scrolled .logo img { height: 40px; }
 
@@ -415,13 +415,13 @@ dialog img { width: 100%; height: auto; }
   </section>
 
   <section class="pz-sec" id="pz-xmas" aria-labelledby="pz-xmas-t">
-   <div class="pz-head"><h2 id="pz-xmas-t" data-nosplit style="color:#e0574c">Paper first</h2><p><b>A pencil, not a screen.</b> Kids connect, trace and color on real paper; the phone only comes out at the end. <a href="#why">Why it helps ↓</a></p></div>
+   <div class="pz-head"><h2 id="pz-xmas-t" data-nosplit style="color:#FF5A3C">Paper first</h2><p><b>A pencil, not a screen.</b> Kids connect, trace and color on real paper; the phone only comes out at the end. <a href="#why">Why it helps ↓</a></p></div>
    <img class="pz-paper" src="img/pencil/xmas.jpg" alt="Polar bear dot-to-dot page" width="827" height="1170" loading="lazy" style="--r:-3deg">
   </section>
 
   <section class="pz-abc" id="pz-abc" aria-labelledby="pz-abc-t">
    <div class="pz-sec pz-sticky">
-    <div class="pz-head"><h2 id="pz-abc-t" data-nosplit style="color:#4f9d92">Real skills</h2>
+    <div class="pz-head"><h2 id="pz-abc-t" data-nosplit style="color:#2C9C8C">Real skills</h2>
      <p class="pz-swap"><span id="pzS1"><b>Counting:</b> connect the dots from 1 to 36…</span><span id="pzS2" style="opacity:0"><b>Pencil control:</b> color it in, any colors you like…</span><span id="pzS3" style="opacity:0"><b>Letters:</b> A is for Alligator. Then scan it, and their reward comes alive.</span></p></div>
     <div class="pz-paper pz-draw" style="--r:2deg">
      <img src="img/pencil/mk_bw_A.jpg" alt="ABC dot-to-dot page, A is for Alligator" width="827" height="1170" loading="lazy">

@@ -175,7 +175,7 @@ PRODUCTS = {
     name="Move Like the Animals – Activity Pages That Come Alive",
     kicker="12 animal moves · 16 pages · ages 3–8",
     lead="Get the wiggles out. Your child connects the dots and colors the animal, then scans the page: the animal shows its move, hops, stomps or waddles, and counts to 5 so your child can do it too. A screen moment that gets kids moving, not sitting.",
-    video=V+"move-frog.mp4", poster=V+"move-frog.jpg",
+    video=V+"move-frog.mp4", poster=V+"move-frog.jpg", hero_page=S+"move-p4.jpg",
     video_note="Animation of the Jumping Frog move that plays in the magic camera when the page is scanned.",
     grid_title="What's inside", grid=[(S+f"move-p{n}.jpg", c) for n, c in [
       (1,"Cover"),(2,"How it works"),(3,"Bunny hop"),(4,"Frog jump"),(5,"Flamingo balance"),(6,"Bear walk"),(7,"Crab walk"),(8,"Elephant stomp"),
@@ -282,13 +282,13 @@ CSS = """
 @font-face{font-family:Gluten;font-weight:800;font-display:swap;src:url(../../fonts/gluten-latin-800-normal.woff2) format("woff2")}
 @font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(../../fonts/figtree-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(../../fonts/figtree-latin-700-normal.woff2) format("woff2")}
-:root{--paper:#fbf7f1;--ink:#2a1c15;--muted:#6d5d53;--red:#d65f50;--blush:#f4e5dd;--teal:#8cbdb5;--sun:#ecc06a;--grid:#e9dfd3}
+:root{--paper:#F3F7FF;--ink:#1C2541;--muted:#55617A;--red:#FF5A3C;--blush:#FFE6DF;--teal:#3FB5A4;--sun:#FFC83A;--grid:#D9E3F4}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--paper) radial-gradient(var(--grid) 2.2px,transparent 2.6px) 0 0/28px 28px;color:var(--ink);font:400 17px/1.6 Figtree,system-ui,sans-serif}
 .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
 a{color:inherit}
-header{position:sticky;top:0;z-index:5;background:rgba(251,247,241,.92);backdrop-filter:blur(6px);border-bottom:2px solid var(--grid)}
+header{position:sticky;top:0;z-index:5;background:rgba(243,247,255,.92);backdrop-filter:blur(6px);border-bottom:2px solid var(--grid)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
 .nav img{height:42px;width:auto;display:block}
 .nav nav a{font-weight:700;text-decoration:none;margin-left:22px;font-size:.95rem}
@@ -326,7 +326,7 @@ details{background:#fff;border:2px solid var(--grid);border-radius:16px;padding:
 summary{font-weight:700;cursor:pointer}
 .ai{font-size:.85rem;color:var(--muted);font-style:italic}
 .final{text-align:center}
-footer{background:var(--ink);color:#fbf7f1;padding:34px 0;font-size:.88rem;margin-top:40px}
+footer{background:var(--ink);color:#F3F7FF;padding:34px 0;font-size:.88rem;margin-top:40px}
 footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 @media (max-width:820px){.hero,.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.nav nav a:not(.shop){display:none}.phone{order:-1;width:min(260px,70vw)}}
 """
@@ -345,19 +345,97 @@ def jsonld(slug, p):
                        "url": f"{SITE}/shop/{slug}/", "seller": {"@type": "Organization", "name": "MaryMariiArt (Blissena OÜ)"}}}
     return '<script type="application/ld+json">' + json.dumps(prod, ensure_ascii=False) + '</script>'
 
+PCSS = """
+@font-face{font-family:Gluten;font-weight:800;font-display:swap;src:url(../../fonts/gluten-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:Atkinson;font-weight:400;font-display:swap;src:url(../../fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Atkinson;font-weight:700;font-display:swap;src:url(../../fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
+:root{--ink:#1C2541;--muted:#55617A;--line:#DCE4F2;--soft:#F3F7FF}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.6 Atkinson,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+header{background:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;height:84px}
+.nav img{height:44px;width:auto;display:block}
+.nav nav a{text-decoration:none;margin-left:28px;font-size:17px}
+.nav nav a:hover{text-decoration:underline}
+.band{height:10px;background:var(--g)}
+h1,h2,h3{font-family:Gluten,cursive;font-weight:800;line-height:1;margin:0}
+h1{font-size:clamp(44px,6.2vw,80px)}
+h2{font-size:clamp(34px,4.4vw,52px)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding-top:64px;padding-bottom:80px}
+.grp{font-weight:700;font-size:17px;color:var(--gt);margin:0 0 14px;text-decoration:none;display:inline-block}
+.lead{font-size:21px;line-height:1.55;margin:22px 0 0;max-width:34em}
+.buy{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:34px}
+.btn{display:inline-block;background:var(--ink);color:#fff!important;font:700 19px Atkinson,sans-serif;text-decoration:none;padding:17px 32px;border-radius:999px;min-height:44px}
+.btn:hover{background:#0F1630}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:3px}
+.link{font-weight:700}
+.meta{font-size:16px;color:var(--muted);margin:18px 0 0}
+.ticks{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:8px;font-size:17px}
+.ticks li{display:flex;gap:10px;align-items:center}
+.ticks svg{flex:none}
+.show{position:relative;min-height:560px;display:flex;justify-content:center;align-items:flex-end}
+.show .pg{width:min(330px,62%);aspect-ratio:210/297;object-fit:cover;border-radius:6px;box-shadow:0 2px 0 var(--line),0 20px 44px rgba(28,37,65,.14);transform:rotate(-4deg);background:#fff}
+.phone{width:min(250px,48%);aspect-ratio:1/2;margin-left:-80px;margin-bottom:-20px;border-radius:42px;background:var(--ink);padding:12px;box-shadow:0 26px 54px rgba(28,37,65,.28);transform:rotate(3deg)}
+.phone video{width:100%;height:100%;object-fit:cover;display:block;border-radius:31px;background:#000}
+.note{font-size:15px;color:var(--muted);text-align:center;margin:30px auto 0;max-width:30em}
+section{padding:88px 0}
+.how{background:var(--tint)}
+.steps{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.steps li{display:flex;flex-direction:column;gap:10px}
+.steps b{width:48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:20px}
+.steps h3{font:700 22px Atkinson,sans-serif}
+.steps p{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px;margin-top:40px}
+.grid figure{margin:0}
+.grid img{width:100%;height:auto;display:block;border-radius:6px;box-shadow:0 8px 20px rgba(28,37,65,.1)}
+.grid figcaption{font-size:15px;color:var(--muted);margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px;border-top:1px solid var(--line);padding-top:56px}
+.two h3{font-size:34px;margin-bottom:12px}
+.two li{margin:8px 0}
+.ai{font-size:15px;color:var(--muted);font-style:italic}
+.free{background:var(--ink);color:#fff}
+.free .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:32px}
+.free p{color:#E7E4DF;margin:14px 0 0}
+.free .btn{background:#F2B92F;color:var(--ink)!important}
+.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+.faq summary{font-weight:700;font-size:19px;cursor:pointer}
+.faq details p{margin:10px 0 0;max-width:46em}
+.final{text-align:center}
+.final .meta{margin-bottom:26px}
+footer{border-top:1px solid var(--line);padding:32px 0 110px;font-size:15px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.bar{display:none}
+@media (max-width:860px){.hero,.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.nav nav a:not(.shop){display:none}.show{min-height:0;padding:8px 10px 24px}.show .pg{width:56%}.phone{width:42%;margin-left:-48px}.hero{padding-top:28px;gap:20px}
+.bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(28,37,65,.08);padding:12px 18px;align-items:center;justify-content:space-between;gap:12px}
+.bar span{font-weight:700}.bar .btn{padding:13px 24px;font-size:17px}}
+"""
+GROUPS = {"christmas-eve-box": "holidays", "christmas": "holidays", "christmas-bingo": "holidays", "feelings": "feelings", "kindness": "kindness",
+          "learning-bundle": "school", "abc-a-m": "school", "abc-n-z": "school", "123": "school", "winter-animals": "busy", "move": "busy"}
+GSTYLE = {"holidays": ("Holidays &amp; gifts", "#C93A30", "#B0302A", "#FDEDEB"), "feelings": ("Big feelings &amp; calm down", "#3E8EDE", "#2467AD", "#EAF3FC"),
+          "kindness": ("Kindness &amp; friends", "#8A63D2", "#6B45B5", "#F2EDFB"), "school": ("Ready for school", "#4FA85A", "#2F7A3B", "#EDF7EE"),
+          "busy": ("Busy &amp; screen-light", "#F2B92F", "#7D5A00", "#FFF6DC")}
+TICK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F7A3B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>'
+
 def page(slug, p):
     e = html.escape
+    gid = GROUPS.get(slug, "busy"); glabel, gcol, gtext, gtint = GSTYLE[gid]
     grid = "".join(f'<figure><img src="{src}" alt="{e(n)} page" loading="lazy" width="300" height="424"><figcaption>{e(n)}</figcaption></figure>' for src, n in p["grid"])
+    heropg = p.get("hero_page") or p["grid"][min(2, len(p["grid"]) - 1)][0]
     inc = "".join(f"<li>{e(x)}</li>" for x in p["included"])
-    buy_btn = f'<a class="btn payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy now · €{p["price"]}</a>'
-    etsy = (f'<p class="alt">Instant download · 2 PDFs (A4 + US Letter) · Prefer Etsy? <a href="{ETSY}{p["etsy"]}">{p.get("etsy_label", "Buy it on Etsy ↗")}</a></p>'
-            if p.get("etsy") else '<p class="alt">Instant download · 2 PDFs (A4 + US Letter)</p>')
-    steps = p.get("steps") or [("Connect &amp; color", "Print a page, connect the dots and color the picture any way you like."),
+    buy_btn = f'<a class="btn payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy for €{p["price"]}</a>'
+    etsy = f' Prefer Etsy? <a href="{ETSY}{p["etsy"]}">{p.get("etsy_label", "Buy it on Etsy")}</a>' if p.get("etsy") else ""
+    m = re.search(r"(\d+) pages", p["kicker"]); lo, hi = ages(p)
+    meta = f'Instant download: {m.group(1) + " pages, " if m else ""}A4 and US Letter, ages {lo}–{hi}.{etsy}'
+    steps = p.get("steps") or [("Connect & color", "Print a page, connect the dots and color the picture any way you like."),
         ("Scan", "Scan the QR code on the page with your phone camera. The magic camera opens in your browser."),
         ("Watch it come alive", "Point the phone at the page and the drawing comes alive in your child's own colors.")]
-    steps_html = "".join(f'<div class="step"><b>{i}</b><h3>{t if "&amp;" in t else e(t)}</h3><p>{e(d)}</p></div>' for i, (t, d) in enumerate(steps, 1))
+    steps_html = "".join(f'<li><b>{i}</b><h3>{e(html.unescape(t))}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(steps, 1))
     faq_html = "".join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in p.get("faq", []))
     ai = '<p class="ai">Some illustrations were created with the help of AI tools, then turned into dot-to-dot pages and checked by us.</p>' if p.get("ai") else ""
+    h1 = p.get("short") or p["name"]
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -371,71 +449,74 @@ def page(slug, p):
 <meta property="og:image" content="{SITE}/img/shop/card-{slug}.jpg">
 <link rel="icon" href="../../brand/icon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="../../brand/icon-180.png">
-<style>{CSS}</style>
+<link rel="preload" href="../../fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>{PCSS}
+:root{{--g:{gcol};--gt:{gtext};--tint:{gtint}}}</style>
 {jsonld(slug, p)}
 </head>
 <body>
 <header><div class="wrap nav">
   <a href="../../"><img src="../../brand/lockup-ink.png" alt="MaryMarii" width="186" height="56"></a>
-  <nav><a href="../../#how">How it works</a><a href="../../#free">Free page</a><a class="shop" href="../">All products</a></nav>
+  <nav><a href="../../#how">How it works</a><a href="../../#free">Free page</a><a class="shop" href="../">All pages</a></nav>
 </div></header>
-<main class="wrap">
-  <div class="hero">
+<div class="band"></div>
+<main>
+  <div class="wrap hero">
     <div>
-      <span class="kicker">{e(p['kicker'])}</span>
-      <h1>{e(p['name'])}</h1>
+      <a class="grp" href="../#{gid}">{glabel}</a>
+      <h1>{e(h1)}</h1>
       <p class="lead">{e(p['lead'])}</p>
-      <div class="buy"><span class="price">€{p['price']}</span>{buy_btn}</div>
-      {etsy}
-      <ul class="ticks"><li>No app, no sign-up</li><li>Print at home, as often as you like</li><li>Works on any phone camera</li></ul>
-      <p class="alt">🎁 Giving it as a gift? <a href="../../free/MaryMarii-gift-cards-A4.pdf">Print a free gift card</a> (<a href="../../free/MaryMarii-gift-cards-Letter.pdf">US Letter</a>) to put under the tree.</p>
+      <div class="buy">{buy_btn}<a class="link" href="../../#free">Try a free page first</a></div>
+      <p class="meta">{meta}</p>
+      <ul class="ticks"><li>{TICK}No app, no account</li><li>{TICK}Print at home, as often as you like</li><li>{TICK}Works with any phone camera</li></ul>
+      <p class="meta">Giving it as a gift? <a href="../../free/MaryMarii-gift-cards-A4.pdf">Print a free gift card</a> (<a href="../../free/MaryMarii-gift-cards-Letter.pdf">US Letter</a>).</p>
     </div>
-    <div>
-      <div class="phone"><video src="{p['video']}" poster="{p['poster']}" autoplay muted loop playsinline></video></div>
+    <div class="media">
+      <div class="show"><img class="pg" src="{heropg}" alt="" width="330" height="467"><div class="phone"><video src="{p['video']}" poster="{p['poster']}" autoplay muted loop playsinline aria-label="Sample video: {e(p['video_note'])}"></video></div></div>
       <p class="note">{e(p['video_note'])}</p>
     </div>
   </div>
 
-  <section id="how">
+  <section class="how" id="how"><div class="wrap">
     <h2>How it works</h2>
-    <div class="steps">{steps_html}</div>
-  </section>
+    <ol class="steps">{steps_html}</ol>
+  </div></section>
 
-  <section>
+  <section><div class="wrap">
     <h2>{e(p['grid_title'])}</h2>
     <div class="grid">{grid}</div>
-  </section>
+  </div></section>
 
-  <section>
-    <div class="card two">
-      <div><h3 style="font-size:28px">What you get</h3><ul class="included">{inc}</ul>{ai}</div>
-      <div><h3 style="font-size:28px">Good to know</h3><ul class="included"><li>Digital download, nothing is shipped. Your download link appears right after paying and is also emailed to you.</li><li>For personal and classroom use. Please don't share or resell the files.</li><li>The magic camera runs in the phone's browser. Nothing is saved or sent.</li></ul></div>
-    </div>
-  </section>
+  <div class="wrap"><div class="two">
+    <div><h3>What you get</h3><ul>{inc}</ul>{ai}</div>
+    <div><h3>Good to know</h3><ul><li>Digital download, nothing is shipped. Your download link appears right after paying and is also emailed to you.</li><li>For personal and classroom use. Please don't share or resell the files.</li><li>The magic camera runs in the phone's browser. Nothing is saved or sent.</li></ul></div>
+  </div></div>
 
-  <section class="card free">
-    <h2>Try it free first</h2>
-    <p>Download a free page, color it and see the magic for yourself.</p>
-    <a class="btn" style="background:#2f7d4f" href="../../#free">Get a free page</a>
-  </section>
+  <section class="free" style="margin-top:88px"><div class="wrap">
+    <div><h2>Not sure yet? Try one page free.</h2><p>Print it tonight, color it together and scan it. See the magic before you buy.</p></div>
+    <a class="btn" href="../../#free">Get the free page</a>
+  </div></section>
 
-  <section>
+  <section class="faq"><div class="wrap">
     <h2>Questions</h2>
+    <div style="margin-top:28px">
     <details><summary>How do I get the files?</summary><p>Right after paying you get a download link on screen and by email. Download on a computer for easiest printing.</p></details>
     <details><summary>Do I need an app?</summary><p>No. Scan the QR code with the normal phone camera and the magic camera opens in the browser.</p></details>
     <details><summary>Which printer and paper?</summary><p>Any home printer, black and white is fine. Plain A4 or US Letter paper works; thicker paper is nicer for crayons and markers.</p></details>
     {faq_html}
     <details><summary>Can I give it as a gift?</summary><p>Yes! Buy it with your own email, then print our free gift card, write the gift on it and put it under the tree or in a stocking. Print the pages for the child or send them the PDF.</p></details>
     <details><summary>Can I use it in my classroom?</summary><p>Yes, you can print for your own class. For a whole school, send us a message at info@marymarii.com.</p></details>
-  </section>
+    </div>
+  </div></section>
 
-  <section class="final">
+  <section class="final"><div class="wrap">
     <h2>{e(p["final"])}</h2>
-    <p class="lead">Instant download · €{p['price']}</p>
+    <p class="meta">Instant download, €{p['price']}</p>
     {buy_btn}
-  </section>
+  </div></section>
 </main>
-<footer><div class="wrap"><span>© 2026 MaryMariiArt · Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe).</span></div></footer>
+<div class="bar"><span>{e(h1)} · €{p['price']}</span><a class="btn payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy now</a></div>
+<footer><div class="wrap"><span>© 2026 MaryMariiArt, Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe).</span></div></footer>
 <script src="https://payhip.com/payhip.js" async></script>
 <script>
 document.addEventListener('click',function(e){{var a=e.target.closest&&e.target.closest('a[href]');if(!a||!window.goatcounter||!window.goatcounter.count)return;var h=a.getAttribute('href');
