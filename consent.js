@@ -19,9 +19,7 @@
     if (!window.fbq) return;
     var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
     var h = a.getAttribute('href') || '';
-    if (/fPckl/.test(h)) {
-      fbq('track', 'Lead', { content_name: 'free-pages' });
-    } else if (/payhip\.com\/b\//.test(h)) {
+    if (/payhip\.com\/b\//.test(h)) {
       var m = (a.textContent || '').match(/€\s?(\d+(?:\.\d+)?)/);
       fbq('track', 'InitiateCheckout', m ? { value: parseFloat(m[1]), currency: 'EUR' } : {});
     } else if (/\.pdf($|\?)/i.test(h) && !/gift-card/i.test(h)) {

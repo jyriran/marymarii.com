@@ -374,6 +374,34 @@ dialog img { width: 100%; height: auto; }
 .abc-tile img { width: 100%; height: auto; display: block; }
 .abc-tile figcaption { font-size: .78rem; color: var(--muted); }
 .abc-tile b { color: var(--ink); font-size: 1rem; }
+
+/* free pages pop-up */
+.fp-back{position:fixed;inset:0;background:rgba(28,37,65,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:2147483000}
+.fp-back.open{display:flex}
+.fp{position:relative;background:#fff;border-radius:26px;display:flex;max-width:760px;width:100%;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:fpIn .25s ease-out}
+@keyframes fpIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.fp{animation:none}}
+.fp-art{flex:0 0 280px;background:var(--blush);position:relative;min-height:330px}
+.fp-art img{position:absolute;width:150px;border:3px solid var(--ink);border-radius:8px;background:#fff}
+.fp-art img:first-child{left:30px;top:60px;transform:rotate(-6deg)}
+.fp-art img+img{left:110px;top:95px;transform:rotate(7deg)}
+.fp-body{flex:1;padding:36px 34px 30px;color:var(--ink)}
+.fp-x{position:absolute;right:12px;top:10px;background:none;border:0;font:700 30px/1 var(--body);color:var(--muted);cursor:pointer;padding:6px 10px}
+.fp-tag{display:inline-block;background:var(--sun);font:700 .85rem var(--body);padding:4px 12px;border-radius:999px;margin-bottom:12px}
+.fp h2{font:700 2rem/1.1 var(--display);margin:0 0 10px}
+.fp p{color:var(--muted);line-height:1.45;margin:0 0 18px}
+.fp input[type=email]{width:100%;font:1.05rem var(--body);padding:14px 16px;border:2px solid var(--grid);border-radius:14px;margin-bottom:12px}
+.fp input[type=email]:focus{outline:none;border-color:var(--ink)}
+.fp-btn{width:100%;background:var(--red);color:#fff;border:0;border-radius:999px;font:700 1.1rem var(--body);padding:15px;cursor:pointer}
+.fp-btn:disabled{opacity:.6}
+.fp label{display:flex;gap:10px;align-items:flex-start;font-size:.9rem;color:var(--muted);margin-top:14px;line-height:1.35;cursor:pointer}
+.fp label input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--ink)}
+.fp-small{font-size:.75rem!important;margin:12px 0 0!important}
+.fp-err{color:#c0392b!important;font-size:.9rem;margin:8px 0 0!important;display:none}
+.fp-done{display:none}
+.fp-dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.fp-dl a{font:600 .9rem var(--body);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:8px 14px;text-decoration:none}
+@media (max-width:640px){.fp-art{display:none}.fp-body{padding:30px 22px 24px}.fp h2{font-size:1.65rem}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"MaryMariiArt","legalName":"Blissena OÜ","url":"https://marymarii.com/","logo":"https://marymarii.com/brand/icon-512.png","email":"info@marymarii.com","sameAs":["https://marymariiart.etsy.com"]},{"@type":"WebSite","name":"MaryMarii","url":"https://marymarii.com/"}]}</script>
 </head>
@@ -474,7 +502,7 @@ dialog img { width: 100%; height: auto; }
         <div><h3>A is for Alligator</h3><p>From the ABC sets · trace the letter, 36 dots · ages 3–6</p></div>
       </article>
     </div>
-    <div class="free-get rv"><a class="btn primary payhip-buy-button" data-theme="none" data-product="fPckl" href="https://payhip.com/b/fPckl">Get the free pages</a><p>Tell us where to send them: the download starts right away, and the link lands in your inbox too.</p></div>
+    <div class="free-get rv"><a class="btn primary" href="#get-free" data-free-open>Get the free pages</a><p>Pop in your email and the pages land in your inbox, ready to print.</p></div>
     <p class="free-more rv">Like it? The <a href="#bundle">Christmas bundle</a> has 15 pages and the <a href="#abc">ABC sets</a> have all 26 letters.</p>
   </section>
 
@@ -799,5 +827,57 @@ else if(/etsy\.com/i.test(h)){var m=h.match(/listing\/(\d+)/);window.goatcounter
 <script data-goatcounter="https://marymarii.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="consent.js" defer></script>
 <script src="https://payhip.com/payhip.js" async></script>
+
+<div class="fp-back" id="get-free" role="dialog" aria-modal="true" aria-labelledby="fp-title">
+  <div class="fp">
+    <div class="fp-art" aria-hidden="true"><img src="img/free/hedgehog.jpg" alt=""><img src="img/free/A-alligator.jpg" alt=""></div>
+    <div class="fp-body">
+      <button class="fp-x" type="button" aria-label="Close">&times;</button>
+      <form class="fp-form" novalidate>
+        <span class="fp-tag">2 free pages</span>
+        <h2 id="fp-title">Where should we send your free pages?</h2>
+        <p>Hedgehog + A is for Alligator. Connect the dots, color, then scan and watch them come alive.</p>
+        <input type="email" name="email" placeholder="Your email address" autocomplete="email" required aria-label="Your email address">
+        <button class="fp-btn" type="submit">Send me the free pages</button>
+        <p class="fp-err" role="alert">Please check your email address and try again.</p>
+        <label><input type="checkbox" name="optin"> Yes, also email me new free pages and offers, like a welcome discount. Unsubscribe any time.</label>
+        <p class="fp-small">We only use your email for this. Sent with MailerLite.</p>
+      </form>
+      <div class="fp-done" aria-live="polite">
+        <span class="fp-tag">On their way!</span>
+        <h2>Check your inbox 📬</h2>
+        <p>Your free pages are on their way. Can't wait? Download them right here:</p>
+        <div class="fp-dl"><a href="free/MaryMarii-free-page-hedgehog-A4.pdf" download>Hedgehog A4</a><a href="free/MaryMarii-free-page-hedgehog-Letter.pdf" download>Hedgehog Letter</a><a href="free/MaryMarii-free-page-A-alligator-A4.pdf" download>Alligator A4</a><a href="free/MaryMarii-free-page-A-alligator-Letter.pdf" download>Alligator Letter</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var URL='https://assets.mailerlite.com/jsonp/2853616/forms/206221804399756473/subscribe';
+  var back=document.getElementById('get-free'); if(!back) return;
+  var form=back.querySelector('.fp-form'), done=back.querySelector('.fp-done'), err=back.querySelector('.fp-err'), btn=back.querySelector('.fp-btn'), last=null;
+  function open(e){ if(e) e.preventDefault(); last=document.activeElement; back.classList.add('open'); setTimeout(function(){ var i=back.querySelector('input[type=email]'); if(i) i.focus(); },50); }
+  function close(){ back.classList.remove('open'); if(last&&last.focus) last.focus(); }
+  document.querySelectorAll('[data-free-open]').forEach(function(a){ a.addEventListener('click', open); });
+  back.querySelector('.fp-x').addEventListener('click', close);
+  back.addEventListener('click', function(e){ if(e.target===back) close(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && back.classList.contains('open')) close(); });
+  if(location.hash==='#get-free') open();
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var email=form.email.value.trim();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.style.display='block'; return; }
+    err.style.display='none'; btn.disabled=true; btn.textContent='Sending…';
+    var fd=new FormData(); fd.append('fields[email]',email); if(form.optin.checked) fd.append('gdpr[]','Email'); fd.append('ml-submit','1'); fd.append('anticsrf','true');
+    function ok(){ form.style.display='none'; done.style.display='block'; if(window.fbq) fbq('track','Lead',{content_name:'free-pages'}); if(window.goatcounter&&goatcounter.count) goatcounter.count({path:'free-pages-signup',title:'Free pages signup',event:true}); }
+    fetch(URL,{method:'POST',body:fd}).then(function(r){ return r.json().catch(function(){ return {success:r.ok}; }); }).then(function(j){
+      if(j && j.success===false){ throw new Error('ml'); } ok();
+    }).catch(function(){
+      fetch(URL,{method:'POST',body:fd,mode:'no-cors'}).then(ok).catch(function(){ btn.disabled=false; btn.textContent='Send me the free pages'; err.textContent='Something went wrong. Please try again in a moment.'; err.style.display='block'; });
+    });
+  });
+})();
+</script>
 </body>
 </html>
