@@ -398,6 +398,13 @@ dialog img { width: 100%; height: auto; }
 .fp label input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--ink)}
 .fp-small{font-size:.75rem!important;margin:12px 0 0!important}
 .fp-err{color:#c0392b!important;font-size:.9rem;margin:8px 0 0!important;display:none}
+.fp-next{margin-top:18px;padding-top:16px;border-top:1px solid #D9E3F4}.fp-next p{margin:0 0 12px;font-size:15px;line-height:1.45}
+.fp-shop{display:block;text-align:center;border:2px solid #FF5A3C;color:#FF5A3C;border-radius:999px;padding:11px 16px;font-weight:700;text-decoration:none}
+.fp-shop:hover,.fp-shop:focus-visible{background:#FF5A3C;color:#fff}
+.mm-bar{display:none}
+@media (max-width:860px){.mm-bar{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:40;align-items:center;justify-content:space-between;gap:12px;background:#fff;color:#1C2541;border:1px solid #D9E3F4;border-radius:999px;box-shadow:0 10px 30px rgba(28,37,65,.18);padding:8px 8px 8px 18px;text-decoration:none;font-weight:700;font-size:15px;transform:translateY(140%);transition:transform .25s ease}
+.mm-bar.on{transform:none}.mm-bar b{background:#FF5A3C;color:#fff;border-radius:999px;padding:10px 20px}}
+@media (prefers-reduced-motion:reduce){.mm-bar{transition:none}}
 .fp-done{display:none}
 .fp-dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .fp-dl a{font:600 .9rem var(--body);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:8px 14px;text-decoration:none}
@@ -848,6 +855,7 @@ else if(/etsy\.com/i.test(h)){var m=h.match(/listing\/(\d+)/);window.goatcounter
         <h2>Check your inbox 📬</h2>
         <p>Your free pages are on their way. Can't wait? Download them right here:</p>
         <div class="fp-dl"><a href="free/MaryMarii-free-page-hedgehog-A4.pdf" download>Hedgehog A4</a><a href="free/MaryMarii-free-page-hedgehog-Letter.pdf" download>Hedgehog Letter</a><a href="free/MaryMarii-free-page-A-alligator-A4.pdf" download>Alligator A4</a><a href="free/MaryMarii-free-page-A-alligator-Letter.pdf" download>Alligator Letter</a></div>
+        <div class="fp-next"><p><b>Christmas break coming up? 🎄</b> Our Christmas packs work the same way. Nothing ships: print them tonight.</p><a class="fp-shop" href="shop/#holidays">See the Christmas packs</a></div>
       </div>
     </div>
   </div>
@@ -878,6 +886,15 @@ else if(/etsy\.com/i.test(h)){var m=h.match(/listing\/(\d+)/);window.goatcounter
     });
   });
 })();
+</script>
+<a class="mm-bar" id="mmBar" href="shop/#holidays" aria-hidden="true" tabindex="-1"><span>🎄 Christmas packs from €2.99</span><b>Shop</b></a>
+<script>
+(function(){var b=document.getElementById('mmBar');if(!b)return;
+function u(){var c=document.getElementById('mm-consent'),pop=document.getElementById('get-free');
+function vis(el){if(!el)return false;var r=el.getBoundingClientRect(),cs=getComputedStyle(el);return cs.display!=='none'&&cs.visibility!=='hidden'&&r.height>0;}
+var on=window.scrollY>window.innerHeight*0.9&&!vis(c)&&!vis(pop);
+b.classList.toggle('on',on);b.setAttribute('aria-hidden',on?'false':'true');b.tabIndex=on?0:-1;}
+addEventListener('scroll',u,{passive:true});addEventListener('resize',u);setInterval(u,1500);u();})();
 </script>
 </body>
 </html>
