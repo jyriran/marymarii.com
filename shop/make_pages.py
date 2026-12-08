@@ -409,6 +409,10 @@ footer{border-top:1px solid var(--line);padding:32px 0 110px;font-size:15px;colo
 footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .bar{display:none}
 @media (max-width:860px){.hero,.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.nav nav a:not(.shop){display:none}.show{min-height:0;padding:8px 10px 24px}.show .pg{width:56%}.phone{width:42%;margin-left:-48px}.hero{padding-top:28px;gap:20px}
+.hero .media{order:-1}.show{min-height:0;padding:0 10px 4px}.note{display:none}
+.lead{font-size:18px;margin-top:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.buy{margin-top:20px;gap:16px}.hero h1{font-size:44px}
+main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{order:3}section.free{order:4}.faq{order:5}.final{order:6}.sec-grid{padding-top:40px}
 .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(28,37,65,.08);padding:12px 18px;align-items:center;justify-content:space-between;gap:12px}
 .bar span{font-weight:700}.bar .btn{padding:13px 24px;font-size:17px}}
 """
@@ -466,7 +470,7 @@ def page(slug, p):
       <a class="grp" href="../#{gid}">{glabel}</a>
       <h1>{e(h1)}</h1>
       <p class="lead">{e(p['lead'])}</p>
-      <div class="buy">{buy_btn}<a class="link" href="../../#free">Try a free page first</a></div>
+      <div class="buy">{buy_btn}<a class="link" href="../../#get-free">Try 2 free pages first</a></div>
       <p class="meta">{meta}</p>
       <ul class="ticks"><li>{TICK}No app, no account</li><li>{TICK}Print at home, as often as you like</li><li>{TICK}Works with any phone camera</li></ul>
       <p class="meta">Giving it as a gift? <a href="../../free/MaryMarii-gift-cards-A4.pdf">Print a free gift card</a> (<a href="../../free/MaryMarii-gift-cards-Letter.pdf">US Letter</a>).</p>
@@ -482,19 +486,19 @@ def page(slug, p):
     <ol class="steps">{steps_html}</ol>
   </div></section>
 
-  <section><div class="wrap">
+  <section class="sec-grid"><div class="wrap">
     <h2>{e(p['grid_title'])}</h2>
     <div class="grid">{grid}</div>
   </div></section>
 
-  <div class="wrap"><div class="two">
+  <div class="wrap after"><div class="two">
     <div><h3>What you get</h3><ul>{inc}</ul>{ai}</div>
     <div><h3>Good to know</h3><ul><li>Digital download, nothing is shipped. Your download link appears right after paying and is also emailed to you.</li><li>For personal and classroom use. Please don't share or resell the files.</li><li>The magic camera runs in the phone's browser. Nothing is saved or sent.</li></ul></div>
   </div></div>
 
   <section class="free" style="margin-top:88px"><div class="wrap">
-    <div><h2>Not sure yet? Try one page free.</h2><p>Print it tonight, color it together and scan it. See the magic before you buy.</p></div>
-    <a class="btn" href="../../#free">Get the free page</a>
+    <div><h2>Not sure yet? Try two pages free.</h2><p>Print them tonight, color them together and scan them. See the magic before you buy.</p></div>
+    <a class="btn" href="../../#get-free">Get 2 free pages</a>
   </div></section>
 
   <section class="faq"><div class="wrap">

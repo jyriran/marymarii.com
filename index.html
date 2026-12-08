@@ -401,9 +401,14 @@ dialog img { width: 100%; height: auto; }
 .fp-next{margin-top:18px;padding-top:16px;border-top:1px solid #D9E3F4}.fp-next p{margin:0 0 12px;font-size:15px;line-height:1.45}
 .fp-shop{display:block;text-align:center;border:2px solid #FF5A3C;color:#FF5A3C;border-radius:999px;padding:11px 16px;font-weight:700;text-decoration:none}
 .fp-shop:hover,.fp-shop:focus-visible{background:#FF5A3C;color:#fff}
-.mm-bar{display:none}
-@media (max-width:860px){.mm-bar{display:flex;position:fixed;left:10px;right:10px;bottom:10px;z-index:40;align-items:center;justify-content:space-between;gap:12px;background:#fff;color:#1C2541;border:1px solid #D9E3F4;border-radius:999px;box-shadow:0 10px 30px rgba(28,37,65,.18);padding:8px 8px 8px 18px;text-decoration:none;font-weight:700;font-size:15px;transform:translateY(140%);transition:transform .25s ease}
-.mm-bar.on{transform:none}.mm-bar b{background:#FF5A3C;color:#fff;border-radius:999px;padding:10px 20px}}
+.mm-bar{position:fixed;right:22px;bottom:22px;z-index:40;display:flex;gap:10px;transform:translateY(160%);transition:transform .25s ease}
+.mm-bar.on{transform:none}
+.mm-bar a{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:16px;border-radius:999px;min-height:48px;padding:0 22px;box-shadow:0 10px 30px rgba(28,37,65,.2)}
+.mm-free{background:#FFC83A;color:#1C2541}.mm-free:hover{background:#FFD45C}
+.mm-shop{display:none!important}
+.mm-bar a:focus-visible{outline:3px solid #1C2541;outline-offset:3px}
+@media (max-width:860px){.mm-bar{left:10px;right:10px;bottom:10px;justify-content:stretch}.mm-bar a{flex:1;justify-content:center;font-size:15px;padding:0 12px}
+.mm-shop{display:flex!important;background:#FF5A3C;color:#fff}}
 @media (prefers-reduced-motion:reduce){.mm-bar{transition:none}}
 .fp-done{display:none}
 .fp-dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
@@ -867,7 +872,7 @@ else if(/etsy\.com/i.test(h)){var m=h.match(/listing\/(\d+)/);window.goatcounter
   var form=back.querySelector('.fp-form'), done=back.querySelector('.fp-done'), err=back.querySelector('.fp-err'), btn=back.querySelector('.fp-btn'), last=null;
   function open(e){ if(e) e.preventDefault(); last=document.activeElement; back.classList.add('open'); setTimeout(function(){ var i=back.querySelector('input[type=email]'); if(i) i.focus(); },50); }
   function close(){ back.classList.remove('open'); if(last&&last.focus) last.focus(); }
-  document.querySelectorAll('[data-free-open]').forEach(function(a){ a.addEventListener('click', open); });
+  document.addEventListener('click', function(e){ var a=e.target.closest&&e.target.closest('[data-free-open]'); if(a) open(e); });
   back.querySelector('.fp-x').addEventListener('click', close);
   back.addEventListener('click', function(e){ if(e.target===back) close(); });
   document.addEventListener('keydown', function(e){ if(e.key==='Escape' && back.classList.contains('open')) close(); });
@@ -887,13 +892,14 @@ else if(/etsy\.com/i.test(h)){var m=h.match(/listing\/(\d+)/);window.goatcounter
   });
 })();
 </script>
-<a class="mm-bar" id="mmBar" href="shop/#holidays" aria-hidden="true" tabindex="-1"><span>🎄 Christmas packs from €2.99</span><b>Shop</b></a>
+<div class="mm-bar" id="mmBar" aria-hidden="true"><a class="mm-free" href="#get-free" data-free-open tabindex="-1">🎁 Get 2 free pages</a><a class="mm-shop" href="shop/#holidays" tabindex="-1">🎄 Christmas packs</a></div>
 <script>
 (function(){var b=document.getElementById('mmBar');if(!b)return;
 function u(){var c=document.getElementById('mm-consent'),pop=document.getElementById('get-free');
 function vis(el){if(!el)return false;var r=el.getBoundingClientRect(),cs=getComputedStyle(el);return cs.display!=='none'&&cs.visibility!=='hidden'&&r.height>0;}
-var on=window.scrollY>window.innerHeight*0.9&&!vis(c)&&!vis(pop);
-b.classList.toggle('on',on);b.setAttribute('aria-hidden',on?'false':'true');b.tabIndex=on?0:-1;}
+var on=window.scrollY>window.innerHeight*0.5&&!vis(c)&&!vis(pop);
+var f=document.getElementById('free');if(f){var r=f.getBoundingClientRect();if(r.top<innerHeight*0.8&&r.bottom>innerHeight*0.2)on=false;}
+b.classList.toggle('on',on);b.setAttribute('aria-hidden',on?'false':'true');b.querySelectorAll('a').forEach(function(a){a.tabIndex=on?0:-1;});}
 addEventListener('scroll',u,{passive:true});addEventListener('resize',u);setInterval(u,1500);u();})();
 </script>
 </body>
