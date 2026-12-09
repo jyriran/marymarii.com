@@ -227,8 +227,8 @@ PRODUCTS = {
     name="Christmas Eve Box Activity Pack",
     kicker="42 pages · ages 3–8",
     lead="A Christmas Eve the kids will remember, all evening long: a treasure hunt that leads to their Christmas Eve box, a reindeer hunt, picture bingo with a magic caller and dot-to-dot pages that come alive. No app needed, and you can print it tonight.",
-    video=V+"found-it.mp4", poster=V+"found-it.jpg",
-    video_note="The last treasure clue has a QR code. Scan it and the phone celebrates: \"You found it!\"",
+    video=V+"real-scan-reindeer.mp4", poster=V+"real-scan-reindeer.jpg",
+    video_note="A real scan: the reindeer page, colored in, comes alive on the phone.",
     grid_title="What's inside", grid=[(S+f"eb-p{n}.jpg", c) for n, c in [
       (1,"Overview"),(2,"Treasure hunt guide"),(3,"Clue cards"),(4,"More clue cards"),(6,"Reindeer hunt"),(7,"Hunt checklist"),
       (8,"Bingo: how to play"),(9,"Bingo card"),(33,"Calling cards"),(35,"Star markers"),(37,"Hedgehog"),(38,"Gingerbread Man"),
