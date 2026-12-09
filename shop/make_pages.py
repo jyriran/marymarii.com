@@ -373,6 +373,7 @@ h2{font-size:clamp(34px,4.4vw,52px)}
 .btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--g);outline-offset:3px}
 .link{font-weight:700}
 .meta{font-size:16px;color:var(--muted);margin:18px 0 0}
+.safe{font-size:15px;color:var(--muted);margin:12px 0 0}
 .ticks{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:8px;font-size:17px}
 .ticks li{display:flex;gap:10px;align-items:center}
 .ticks svg{flex:none}
@@ -423,6 +424,8 @@ GSTYLE = {"holidays": ("Holidays &amp; gifts", "#C93A30", "#B0302A", "#FDEDEB"),
           "busy": ("Busy &amp; screen-light", "#F2B92F", "#7D5A00", "#FFF6DC")}
 TICK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F7A3B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>'
 
+LOCK = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg>'
+
 def page(slug, p):
     e = html.escape
     gid = GROUPS.get(slug, "busy"); glabel, gcol, gtext, gtint = GSTYLE[gid]
@@ -470,7 +473,8 @@ def page(slug, p):
       <a class="grp" href="../#{gid}">{glabel}</a>
       <h1>{e(h1)}</h1>
       <p class="lead">{e(p['lead'])}</p>
-      <div class="buy">{buy_btn}<a class="link" href="../../#get-free">Try 2 free pages first</a></div>
+      <div class="buy">{buy_btn}<a class="link" href="#inside">See inside first ↓</a></div>
+      <p class="safe">{LOCK}Secure card checkout. Your download link appears right after paying and is emailed to you.</p>
       <p class="meta">{meta}</p>
       <ul class="ticks"><li>{TICK}No app, no account</li><li>{TICK}Print at home, as often as you like</li><li>{TICK}Works with any phone camera</li></ul>
       <p class="meta">Giving it as a gift? <a href="../../free/MaryMarii-gift-cards-A4.pdf">Print a free gift card</a> (<a href="../../free/MaryMarii-gift-cards-Letter.pdf">US Letter</a>).</p>
@@ -486,8 +490,9 @@ def page(slug, p):
     <ol class="steps">{steps_html}</ol>
   </div></section>
 
-  <section class="sec-grid"><div class="wrap">
+  <section class="sec-grid" id="inside"><div class="wrap">
     <h2>{e(p['grid_title'])}</h2>
+    <p class="meta">A look at {len(p["grid"])} of the pages. <a href="../../#get-free">Or try 2 free pages first.</a></p>
     <div class="grid">{grid}</div>
   </div></section>
 
