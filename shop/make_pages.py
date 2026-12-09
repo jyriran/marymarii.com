@@ -474,7 +474,7 @@ def page(slug, p):
       <h1>{e(h1)}</h1>
       <p class="lead">{e(p['lead'])}</p>
       <div class="buy">{buy_btn}<a class="link" href="#inside">See inside first ↓</a></div>
-      <p class="safe">{LOCK}Secure card checkout. Your download link appears right after paying and is emailed to you.</p>
+      <p class="safe">{LOCK}Secure checkout with card or PayPal. Your download link appears right after paying and is emailed to you.</p>
       <p class="meta">{meta}</p>
       <ul class="ticks"><li>{TICK}No app, no account</li><li>{TICK}Print at home, as often as you like</li><li>{TICK}Works with any phone camera</li></ul>
       <p class="meta">Giving it as a gift? <a href="../../free/MaryMarii-gift-cards-A4.pdf">Print a free gift card</a> (<a href="../../free/MaryMarii-gift-cards-Letter.pdf">US Letter</a>).</p>
