@@ -405,7 +405,7 @@ section{padding:88px 0}
 .free .btn{background:#F2B92F;color:var(--ink)!important}
 .buy .btn,.bar .btn{background:#FF5A3C;border:0;box-shadow:none}
 .buy .btn:hover,.bar .btn:hover{background:#F04A2C}
-@keyframes mmbeat{0%,100%{box-shadow:0 0 0 0 rgba(255,90,60,0)}50%{box-shadow:0 0 18px 7px rgba(255,90,60,.55)}}
+@keyframes mmbeat{0%,100%{box-shadow:0 0 0 0 rgba(255,90,60,0)}50%{box-shadow:0 0 18px 7px rgba(255,90,60,.63)}}
 .bar .btn{animation:mmbeat 3.6s ease-in-out 1s infinite}
 @media (prefers-reduced-motion:reduce){.bar .btn{animation:none}}
 .faq details{border-bottom:1px solid var(--line);padding:18px 0}
