@@ -34,7 +34,7 @@
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-label', 'Ad measurement');
     d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:50;max-width:560px;margin:0 auto;background:#1C2541;color:#fff;border-radius:18px;padding:16px 18px;font:15px/1.45 system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:12px;align-items:center';
-    d.innerHTML = '<span style="flex:1 1 280px">Hi! We&#39;re a small family shop. May we use a Meta cookie to see which of our Facebook and Instagram ads brought you here? It helps us spend less on ads. Nothing is ever tracked on the kids&#39; magic camera pages. <a href="/privacy/" style="color:inherit">Privacy policy</a></span>' +
+    d.innerHTML = '<span style="flex:1 1 280px">Hi! We&#39;re a small family shop. May we use a Meta cookie to see which of our Facebook and Instagram ads brought you here? It helps us spend less on ads. Nothing is ever tracked on the kids&#39; magic camera pages. Thank you for helping us make more pages that bring joy to kids and parents. &#10084;&#65039; <a href="/privacy/" style="color:inherit">Privacy policy</a></span>' +
       '<span style="display:flex;gap:8px"><button type="button" data-v="no" style="font:inherit;font-weight:700;background:transparent;color:#fff;border:2px solid #fff;border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer">No thanks</button>' +
       '<button type="button" data-v="yes" style="font:inherit;font-weight:700;background:#FF5A3C;color:#fff;border:0;border-radius:999px;padding:9px 18px;min-height:44px;cursor:pointer">Yes, that&#39;s fine</button></span>';
     d.addEventListener('click', function (e) {
