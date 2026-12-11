@@ -68,7 +68,10 @@ section{padding:88px 0}
 .free .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:32px}
 .free p{color:#E7E4DF;margin:14px 0 0}
 .free .btn{background:#F2B92F;color:var(--ink)!important}
-.buy .btn,.bar .btn{background:#FF5A3C;border:0;box-shadow:none}
+.buy .btn,.bar .btn,.payhip-buy-button{background:#FF5A3C!important;color:#fff!important;border:0;box-shadow:none}
+.payhip-buy-button:hover{background:#F04A2C!important}
+@media (min-width:861px){.bar{display:flex!important;position:fixed;right:28px;bottom:28px;z-index:9;transform:translateY(180%);transition:transform .3s ease}.bar.on{transform:none}.bar span{display:none}.bar .btn{font-size:18px;padding:15px 28px 12px;animation:mmbeat 2.8s ease-in-out 1s infinite}}
+@media (min-width:861px) and (prefers-reduced-motion:reduce){.bar .btn{animation:none}.bar{transition:none}}
 .buy .btn:hover,.bar .btn:hover{background:#F04A2C}
 @keyframes mmbeat{0%,100%{box-shadow:0 0 0 0 rgba(255,90,60,0)}50%{box-shadow:0 0 14px 5px rgba(255,90,60,.69)}}
 .bar .btn{animation:mmbeat 2.8s ease-in-out 1s infinite}
@@ -181,5 +184,9 @@ else if(/etsy\.com/i.test(h)){window.goatcounter.count({path:'etsy/4624410579',t
 </script>
 <script data-goatcounter="https://marymarii.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../../consent.js" defer></script>
+<script>
+(function(){if(!matchMedia('(min-width:861px)').matches)return;var bar=document.querySelector('.bar'),b=document.querySelector('.buy .btn');if(!bar||!b)return;
+function u(){var r=b.getBoundingClientRect();bar.classList.toggle('on',r.bottom<0);}addEventListener('scroll',u,{passive:true});u();})();
+</script>
 </body>
 </html>
