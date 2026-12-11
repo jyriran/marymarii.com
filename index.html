@@ -289,13 +289,14 @@ dialog img { width: 100%; height: auto; }
 @media (max-width:860px){
  .menu-btn{display:none!important}.nav-links{display:none!important}
  .mm-bar{display:none!important}
+ #mm-consent{bottom:calc(84px + env(safe-area-inset-bottom))!important}
  body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
- .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(255,255,255,.97);border-top:1px solid #DCE4F2;box-shadow:0 -6px 18px rgba(28,37,65,.07);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;align-items:flex-end;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
- .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#55617A;font:600 11.5px/1.1 var(--body);padding:4px 2px;min-height:48px;justify-content:center}
+ .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(255,255,255,.97);border-top:1px solid #DCE4F2;box-shadow:0 -6px 18px rgba(28,37,65,.07);padding:6px 2px calc(6px + env(safe-area-inset-bottom));justify-content:space-between;align-items:stretch;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+ .tabbar a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;text-decoration:none;color:#55617A;font:600 11px/1 var(--body);white-space:nowrap;padding:4px 0 2px;min-height:50px}
  .tabbar a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  .tabbar a.on{color:var(--ink)}
- .tabbar a.tb-shop{color:var(--ink)}
- .tabbar a.tb-shop span.ic{width:52px;height:52px;margin-top:-22px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 0 0 4px #fff;animation:tbglow 2.8s ease-in-out 1s infinite}
+ .tabbar a.tb-shop{color:#E5432A;flex:0 0 66px}
+ .tabbar a.tb-shop span.ic{width:50px;height:50px;margin:-26px 0 0;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 0 0 4px #fff;animation:tbglow 2.8s ease-in-out 1s infinite}
  .tabbar a.tb-shop svg{stroke:#fff;width:26px;height:26px}
  @keyframes tbglow{0%,100%{box-shadow:0 0 0 4px #fff,0 0 0 4px rgba(255,90,60,0)}50%{box-shadow:0 0 0 4px #fff,0 0 14px 9px rgba(255,90,60,.55)}}
 }
