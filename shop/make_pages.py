@@ -406,7 +406,7 @@ section{padding:88px 0}
 .buy .btn,.bar .btn{background:#FF5A3C;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
 .buy .btn:hover,.bar .btn:hover{background:#F04A2C}
 @keyframes mmbeat{0%,62%,100%{box-shadow:0 3px 0 var(--ink),0 0 0 0 rgba(255,90,60,0)}70%{box-shadow:0 3px 0 var(--ink),0 0 0 5px rgba(255,90,60,.28)}76%{box-shadow:0 3px 0 var(--ink),0 0 0 2px rgba(255,90,60,.12)}84%{box-shadow:0 3px 0 var(--ink),0 0 0 8px rgba(255,90,60,.22)}96%{box-shadow:0 3px 0 var(--ink),0 0 0 14px rgba(255,90,60,0)}}
-.bar .btn{animation:mmbeat 2.8s ease-out 1.5s infinite}
+.bar .btn{box-shadow:0 3px 0 var(--ink);animation:mmbeat 2.8s ease-out 1.5s infinite}
 @media (prefers-reduced-motion:reduce){.bar .btn{animation:none}}
 .faq details{border-bottom:1px solid var(--line);padding:18px 0}
 .faq summary{font-weight:700;font-size:19px;cursor:pointer}
@@ -422,7 +422,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .buy{margin-top:20px;gap:16px}.hero h1{font-size:44px}
 main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{order:3}section.free{order:4}.faq{order:5}.final{order:6}.sec-grid{padding-top:40px}
 .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(28,37,65,.07);padding:8px 16px calc(8px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:12px}
-.bar span{display:flex;flex-direction:column;min-width:0;line-height:1.25}.bar b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar small{font-size:13px;color:var(--muted)}.bar .btn{white-space:nowrap;flex-shrink:0;padding:9px 18px 6px;font-size:16px;box-shadow:0 3px 0 var(--ink)!important}
+.bar span{display:flex;flex-direction:column;min-width:0;line-height:1.25}.bar b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar small{font-size:13px;color:var(--muted)}.bar .btn{white-space:nowrap;flex-shrink:0;padding:9px 18px 6px;font-size:16px}
 .grid{grid-template-columns:repeat(2,1fr);gap:14px}
 .hero .media{order:0}.show .pg{width:46%;height:auto}.phone{width:36%;margin-left:-40px}
 .quick+.lead{display:none}}
