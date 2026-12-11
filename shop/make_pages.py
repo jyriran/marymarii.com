@@ -226,6 +226,7 @@ PRODUCTS = {
     payhip="kLe15", etsy="4626639011", etsy_label="Get the Eve Box + Bingo pack on Etsy ↗", price="5.99",
     name="Christmas Eve Box Activity Pack",
     kicker="42 pages · ages 3–8",
+    quick="Everything for Christmas Eve, ready to print tonight: a treasure hunt to their box, a reindeer hunt, picture bingo and 4 pages that come alive.",
     lead="A Christmas Eve the kids will remember, all evening long: a treasure hunt that leads to their Christmas Eve box, a reindeer hunt, picture bingo with a magic caller and dot-to-dot pages that come alive. No app needed, and you can print it tonight.",
     video=V+"real-scan-reindeer.mp4", poster=V+"real-scan-reindeer.jpg",
     video_note="A real scan: the reindeer page, colored in, comes alive on the phone.",
@@ -254,6 +255,7 @@ PRODUCTS = {
     payhip="ReEpa", etsy="4626639011", etsy_label="Get the Eve Box + Bingo pack on Etsy ↗", price="2.99",
     name="Christmas Bingo with a Magic Caller",
     kicker="12 picture cards · ages 3–8",
+    quick="Picture bingo for up to 12 players, with a magic caller on your phone. Print it tonight, no app needed.",
     lead="Picture bingo for the whole family or the class party. Tap the magic caller on your phone to call the next picture and watch it dance. Tap BINGO! for a confetti party.",
     video=V+"bingo-caller.mp4", poster=V+"bingo-caller.jpg",
     video_note="The Magic Bingo Caller runs in any phone browser. No app, nothing is saved or sent.",
@@ -415,7 +417,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .buy{margin-top:20px;gap:16px}.hero h1{font-size:44px}
 main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{order:3}section.free{order:4}.faq{order:5}.final{order:6}.sec-grid{padding-top:40px}
 .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(28,37,65,.08);padding:12px 18px;align-items:center;justify-content:space-between;gap:12px}
-.bar span{font-weight:700}.bar .btn{padding:13px 24px;font-size:17px}}
+.bar span{font-weight:700}.bar .btn{padding:13px 24px;font-size:17px}
+.hero .media{order:0}.show .pg{width:46%;height:auto}.phone{width:36%;margin-left:-40px}
+.quick+.lead{display:none}}
+.quick{font-size:19px;font-weight:700;margin:16px 0 0;line-height:1.45}
 """
 GROUPS = {"christmas-eve-box": "holidays", "christmas": "holidays", "christmas-bingo": "holidays", "feelings": "feelings", "kindness": "kindness",
           "learning-bundle": "school", "abc-a-m": "school", "abc-n-z": "school", "123": "school", "winter-animals": "busy", "move": "busy"}
@@ -443,6 +448,7 @@ def page(slug, p):
     faq_html = "".join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in p.get("faq", []))
     ai = '<p class="ai">Some illustrations were created with the help of AI tools, then turned into dot-to-dot pages and checked by us.</p>' if p.get("ai") else ""
     h1 = p.get("short") or p["name"]
+    quick = f'<p class="quick">{e(p["quick"])}</p>' if p.get("quick") else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -472,7 +478,7 @@ def page(slug, p):
     <div>
       <a class="grp" href="../#{gid}">{glabel}</a>
       <h1>{e(h1)}</h1>
-      <p class="lead">{e(p['lead'])}</p>
+      {quick}<p class="lead">{e(p['lead'])}</p>
       <div class="buy">{buy_btn}<a class="link" href="#inside">See inside first ↓</a></div>
       <p class="safe">{LOCK}Secure checkout with card or PayPal. Your download link appears right after paying and is emailed to you.</p>
       <p class="meta">{meta}</p>
