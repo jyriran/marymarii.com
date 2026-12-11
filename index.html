@@ -246,6 +246,20 @@ dialog img { width: 100%; height: auto; }
  .pz-hero{min-height:calc(100svh - 86px - 74px)}
 }
 @media(max-width:720px) and (max-height:880px){.pz-hero .pz-hint{display:none}}
+
+@media(min-width:1000px){
+ .pz-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:"head fan" "act fan" "free fan" "hint fan";grid-template-rows:auto auto auto 1fr;align-content:center;column-gap:clamp(32px,4vw,72px);row-gap:18px;text-align:left;max-width:1280px;margin:0 auto;padding:24px 48px 40px;min-height:calc(100svh - 86px)}
+ .pz-hero .pz-head{grid-area:head;align-self:end}
+ .pz-hero .pz-head h1{font-size:clamp(56px,4.8vw,84px)}
+ .pz-hero .pz-head p{margin:16px 0 0;max-width:30em}
+ .pz-hero .hero-actions{grid-area:act;justify-content:flex-start!important;margin-top:10px}
+ .pz-hero .pz-free{grid-area:free;justify-self:start}
+ .pz-hero .pz-hint{grid-area:hint;align-self:start;justify-self:start;margin-top:8px}
+ .pz-hero .pz-fan{grid-area:fan;align-self:center;width:100%;height:min(calc(100svh - 230px),540px);max-height:none;margin:0}
+ .pz-hero .pz-fan .pz-paper{left:60%;height:88%}
+ .pz-hero .pz-phone{right:0;height:100%}
+}
+.nav-links .btn{background:var(--red);border-color:var(--red);color:#fff;box-shadow:none}
 .pz-short{display:none}
 @media(max-width:720px){
  .pz-hero{gap:10px;padding-bottom:18px}
