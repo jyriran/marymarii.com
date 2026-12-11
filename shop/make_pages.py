@@ -403,10 +403,10 @@ section{padding:88px 0}
 .free .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:32px}
 .free p{color:#E7E4DF;margin:14px 0 0}
 .free .btn{background:#F2B92F;color:var(--ink)!important}
-.buy .btn,.bar .btn{background:#FF5A3C;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.buy .btn,.bar .btn{background:#FF5A3C;border:0;box-shadow:none}
 .buy .btn:hover,.bar .btn:hover{background:#F04A2C}
-@keyframes mmbeat{0%,100%{box-shadow:0 3px 0 var(--ink),0 0 0 0 rgba(255,90,60,0)}50%{box-shadow:0 3px 0 var(--ink),0 0 18px 7px rgba(255,90,60,.5)}}
-.bar .btn{box-shadow:0 3px 0 var(--ink);animation:mmbeat 3.6s ease-in-out 1s infinite}
+@keyframes mmbeat{0%,100%{box-shadow:0 0 0 0 rgba(255,90,60,0)}50%{box-shadow:0 0 18px 7px rgba(255,90,60,.5)}}
+.bar .btn{animation:mmbeat 3.6s ease-in-out 1s infinite}
 @media (prefers-reduced-motion:reduce){.bar .btn{animation:none}}
 .faq details{border-bottom:1px solid var(--line);padding:18px 0}
 .faq summary{font-weight:700;font-size:19px;cursor:pointer}
