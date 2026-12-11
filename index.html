@@ -75,7 +75,8 @@ p { margin: 0; }
 }
 .btn:hover { transform: translateY(-1px); box-shadow: 0 3px 0 var(--ink); }
 .btn:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--ink); }
-.btn.primary { background: var(--ink); color: var(--paper); }
+.btn.primary { background: var(--red); color: #fff; border-color: var(--red); box-shadow: none; }
+.btn.primary:hover { background: #F04A2C; border-color: #F04A2C; }
 .btn.rose { background: var(--red); color: #fff; }
 .btn.small { padding: 8px 16px; font-size: .95rem; }
 
@@ -279,8 +280,26 @@ dialog img { width: 100%; height: auto; }
  .topbar.open .nav-links{opacity:1;transform:none;pointer-events:auto}
  .nav-links a:not(.btn){display:block!important;padding:13px 14px;border-radius:12px;font-size:17px}
  .nav-links a:not(.btn):hover{background:var(--paper)}
- .nav-links .btn{justify-content:center;margin-top:6px;background:var(--ink);color:var(--paper)}
+ .nav-links .btn{justify-content:center;margin-top:6px;background:var(--red);border-color:var(--red);color:#fff}
 }
+
+
+/* phone tab bar, like an app */
+.tabbar{display:none}
+@media (max-width:860px){
+ .menu-btn{display:none!important}.nav-links{display:none!important}
+ .mm-bar{display:none!important}
+ body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+ .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(255,255,255,.97);border-top:1px solid #DCE4F2;box-shadow:0 -6px 18px rgba(28,37,65,.07);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;align-items:flex-end;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+ .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:#55617A;font:600 11.5px/1.1 var(--body);padding:4px 2px;min-height:48px;justify-content:center}
+ .tabbar a svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .tabbar a.on{color:var(--ink)}
+ .tabbar a.tb-shop{color:var(--ink)}
+ .tabbar a.tb-shop span.ic{width:52px;height:52px;margin-top:-22px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 0 0 4px #fff;animation:tbglow 2.8s ease-in-out 1s infinite}
+ .tabbar a.tb-shop svg{stroke:#fff;width:26px;height:26px}
+ @keyframes tbglow{0%,100%{box-shadow:0 0 0 4px #fff,0 0 0 4px rgba(255,90,60,0)}50%{box-shadow:0 0 0 4px #fff,0 0 14px 9px rgba(255,90,60,.55)}}
+}
+@media (prefers-reduced-motion:reduce){.tabbar a.tb-shop span.ic{animation:none}}
 
 /* free sample pages */
 .free-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; max-width: 920px; margin: 30px auto 0; }
@@ -892,6 +911,7 @@ else if(/etsy\.com/i.test(h)){var m=h.match(/listing\/(\d+)/);window.goatcounter
   });
 })();
 </script>
+<nav class="tabbar" aria-label="Main (phone)"><a href="#how"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='9'/><path d='M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4'/><path d='M12 17h.01'/></svg>How it works</a><a href="#free"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x='3' y='8' width='18' height='13' rx='2'/><path d='M12 8v13M3 12h18'/><path d='M12 8c-2-4-6-4-6-1.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z'/></svg>Free page</a><a class="tb-shop" href="shop/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M6 7h12l-1 13H7L6 7z'/><path d='M9 7a3 3 0 0 1 6 0'/></svg></span>Shop</a><a href="#faq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 5h16v11H9l-5 4V5z'/></svg>Questions</a><a href="scan/index.html?s=penguin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 8h3l2-3h6l2 3h3v11H4z'/><circle cx='12' cy='13' r='3.5'/></svg>Camera</a></nav>
 <div class="mm-bar" id="mmBar" aria-hidden="true"><a class="mm-free" href="#get-free" data-free-open tabindex="-1">🎁 Get 2 free pages</a><a class="mm-shop" href="shop/#holidays" tabindex="-1">🎄 Christmas packs</a></div>
 <script>
 (function(){var b=document.getElementById('mmBar');if(!b)return;
@@ -901,6 +921,11 @@ var on=window.scrollY>window.innerHeight*0.5&&!vis(c)&&!vis(pop);
 var f=document.getElementById('free');if(f){var r=f.getBoundingClientRect();if(r.top<innerHeight*0.8&&r.bottom>innerHeight*0.2)on=false;}
 b.classList.toggle('on',on);b.setAttribute('aria-hidden',on?'false':'true');b.querySelectorAll('a').forEach(function(a){a.tabIndex=on?0:-1;});}
 addEventListener('scroll',u,{passive:true});addEventListener('resize',u);setInterval(u,1500);u();})();
+</script>
+<script>
+(function(){var t=document.querySelectorAll('.tabbar a[href^="#"]');if(!t.length)return;
+function u(){var y=innerHeight*0.4,cur=null;t.forEach(function(a){var el=document.querySelector(a.getAttribute('href'));if(!el)return;var r=el.getBoundingClientRect();if(r.top<y&&r.bottom>y)cur=a;});t.forEach(function(a){a.classList.toggle('on',a===cur);});}
+addEventListener('scroll',u,{passive:true});u();})();
 </script>
 </body>
 </html>
