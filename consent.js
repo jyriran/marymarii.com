@@ -36,7 +36,7 @@
     d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:50;max-width:560px;margin:0 auto;background:#1C2541;color:#fff;border-radius:18px;padding:16px 18px;font:15px/1.45 system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:12px;align-items:center';
     d.innerHTML = '<span style="flex:1 1 280px">May we use the Meta Pixel (a cookie) to see which of our Facebook and Instagram ads bring visitors? Nothing is tracked on the kids&#39; magic camera pages.</span>' +
       '<span style="display:flex;gap:8px"><button type="button" data-v="no" style="font:inherit;font-weight:700;background:transparent;color:#fff;border:2px solid #fff;border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer">No thanks</button>' +
-      '<button type="button" data-v="yes" style="font:inherit;font-weight:700;background:#FFC83A;color:#1C2541;border:0;border-radius:999px;padding:9px 18px;min-height:44px;cursor:pointer">Allow</button></span>';
+      '<button type="button" data-v="yes" style="font:inherit;font-weight:700;background:#FF5A3C;color:#fff;border:0;border-radius:999px;padding:9px 18px;min-height:44px;cursor:pointer">Allow</button></span>';
     d.addEventListener('click', function (e) {
       var v = e.target.getAttribute && e.target.getAttribute('data-v'); if (!v) return;
       set(v); d.remove(); if (v === 'yes') loadPixel();
