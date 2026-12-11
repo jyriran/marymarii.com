@@ -10,7 +10,7 @@ PAGES = {
 <h2>Visit counts</h2>
 <p>We count visits to our main site and shop pages with GoatCounter, which does not use cookies and does not track you across other sites. It tells us things like which pages are visited and from which country, without identifying you.</p>
 <h2>Ad measurement (Meta Pixel)</h2>
-<p>Only if you click <b>Allow</b> in our cookie banner, we load the Meta Pixel so we can see which of our Facebook and Instagram ads bring visitors. If you choose <b>No thanks</b>, it never loads. You can change your choice any time with <a href="#" onclick="mmConsent();return false">Cookie settings</a>. Your choice is saved in your browser.</p>
+<p>Only if you click <b>Yes, that's fine</b> in our cookie banner, we load the Meta Pixel so we can see which of our Facebook and Instagram ads bring visitors. If you choose <b>No thanks</b>, it never loads. You can change your choice any time with <a href="#" onclick="mmConsent();return false">Cookie settings</a>. Your choice is saved in your browser.</p>
 <h2>Email</h2>
 <p>If you ask for the free pages, we use your email address to send them. We only send you news and offers if you tick the box to say yes, and every email has an unsubscribe link. Emails are sent with MailerLite.</p>
 <h2>Buying</h2>
