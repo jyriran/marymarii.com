@@ -262,6 +262,8 @@ dialog img { width: 100%; height: auto; }
 .nav-links .btn{background:var(--red);border-color:var(--red);color:#fff;box-shadow:none}
 .pz-quote{margin:0 auto;max-width:1100px;padding:clamp(40px,10vh,120px) 24px 0;text-align:center;font:800 clamp(30px,4.4vw,72px)/1.08 var(--display);letter-spacing:-.02em;color:var(--ink);opacity:.2;text-wrap:balance}
 .pz-quote span{display:block}@media(min-width:900px){.pz-quote span{white-space:nowrap}}
+.next-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.next-note{font-size:15px;color:var(--muted);margin-top:14px}
+footer .legal{display:flex;flex-wrap:wrap;gap:6px 18px}footer .legal a{color:inherit}
 .pz-short{display:none}
 @media(max-width:720px){
  .pz-hero{gap:10px;padding-bottom:18px}
@@ -648,8 +650,9 @@ dialog img { width: 100%; height: auto; }
   <section class="wrap next" aria-labelledby="next-title">
     <img class="mark" data-p src="brand/mark-ink.png" alt="" width="78" height="78" loading="lazy">
     <h2 id="next-title">More bundles on the way</h2>
-    <p>New themes are coming. Favorite the shop on Etsy to see new bundles first.</p>
-    <a class="btn primary" data-shop href="https://marymariiart.etsy.com">Favorite MaryMariiArt on Etsy ↗</a>
+    <p>New themes are coming. Get them by email, or favorite the shop on Etsy.</p>
+    <div class="next-actions"><a class="btn primary" href="#get-free" data-free-open>📬 Email me new bundles</a><a class="btn" data-shop href="https://marymariiart.etsy.com">Favorite us on Etsy ↗</a></div>
+    <p class="next-note">You'll get 2 free pages right away. Tick the box to hear about new bundles first.</p>
   </section>
 </main>
 
@@ -660,7 +663,8 @@ dialog img { width: 100%; height: auto; }
   </div>
   <div class="wrap small">
     <span>© 2026 MaryMariiArt · Blissena OÜ, Estonia</span>
-    <span>Ad measurement (Meta Pixel) only runs if you allow it. The kids&#39; magic camera pages never track anything. <a href="#" onclick="mmConsent();return false">Cookie settings</a></span>
+    <nav class="legal" aria-label="Legal"><a href="privacy/">Privacy policy</a><a href="terms/">Terms of sale</a><a href="contact/">Contact</a><a href="#" onclick="mmConsent();return false">Cookie settings</a></nav>
+    <span>Ad measurement (Meta Pixel) only runs if you allow it. The kids&#39; magic camera pages never track anything.</span>
   </div>
 </footer>
 

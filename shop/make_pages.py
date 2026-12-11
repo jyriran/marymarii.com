@@ -539,7 +539,7 @@ def page(slug, p):
   </div></section>
 </main>
 <div class="bar"><span><b>{e(h1)}</b><small>€{p['price']} · instant download</small></span><a class="btn payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy now</a></div>
-<footer><div class="wrap"><span>© 2026 MaryMariiArt, Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe). <a href="#" onclick="mmConsent();return false">Cookie settings</a></span></div></footer>
+<footer><div class="wrap"><span>© 2026 MaryMariiArt, Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe or PayPal).</span><span class="legal"><a href="../../privacy/">Privacy policy</a> · <a href="../../terms/">Terms of sale</a> · <a href="../../contact/">Contact</a> · <a href="#" onclick="mmConsent();return false">Cookie settings</a></span></div></footer>
 <script>
 (function(){{var z='';try{{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}}catch(e){{}}
 var r=null;
@@ -605,7 +605,7 @@ def overview():
 <p class="lead" style="margin:12px auto 0;max-width:640px">Paper first, then 30 seconds of magic. Your child draws, traces and colors; then a quick scan makes their drawing move. Instant download · no app · no account · print as often as you like.</p>
 <nav class="jump"><a href="#holidays">🎄 Holidays & gifts</a><a href="#feelings">💛 Big feelings</a><a href="#kindness">🤝 Kindness</a><a href="#school">✏️ Ready for school</a><a href="#busy">❄️ Busy & screen-light</a></nav></div>
 {cards}<div style="height:60px"></div></main>
-<footer><div class="wrap"><span>© 2026 MaryMariiArt · Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe).</span></div></footer>
+<footer><div class="wrap"><span>© 2026 MaryMariiArt · Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe or PayPal).</span><span class="legal"><a href="../privacy/">Privacy policy</a> · <a href="../terms/">Terms of sale</a> · <a href="../contact/">Contact</a></span></div></footer>
 <script data-goatcounter="https://marymarii.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../consent.js" defer></script>
 </body></html>
