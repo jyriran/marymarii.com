@@ -405,8 +405,8 @@ section{padding:88px 0}
 .free .btn{background:#F2B92F;color:var(--ink)!important}
 .buy .btn,.bar .btn{background:#FF5A3C;border:2px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
 .buy .btn:hover,.bar .btn:hover{background:#F04A2C}
-@keyframes mmbeat{0%,62%,100%{box-shadow:0 3px 0 var(--ink),0 0 0 0 rgba(255,90,60,0)}70%{box-shadow:0 3px 0 var(--ink),0 0 0 5px rgba(255,90,60,.28)}76%{box-shadow:0 3px 0 var(--ink),0 0 0 2px rgba(255,90,60,.12)}84%{box-shadow:0 3px 0 var(--ink),0 0 0 8px rgba(255,90,60,.22)}96%{box-shadow:0 3px 0 var(--ink),0 0 0 14px rgba(255,90,60,0)}}
-.bar .btn{box-shadow:0 3px 0 var(--ink);animation:mmbeat 2.8s ease-out 1.5s infinite}
+@keyframes mmbeat{0%,100%{box-shadow:0 3px 0 var(--ink),0 0 0 0 rgba(255,90,60,0)}50%{box-shadow:0 3px 0 var(--ink),0 0 16px 4px rgba(255,90,60,.24)}}
+.bar .btn{box-shadow:0 3px 0 var(--ink);animation:mmbeat 4.5s ease-in-out 1.5s infinite}
 @media (prefers-reduced-motion:reduce){.bar .btn{animation:none}}
 .faq details{border-bottom:1px solid var(--line);padding:18px 0}
 .faq summary{font-weight:700;font-size:19px;cursor:pointer}
