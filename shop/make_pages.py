@@ -420,6 +420,7 @@ main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{or
 .bar span{font-weight:700}.bar .btn{padding:13px 24px;font-size:17px}
 .hero .media{order:0}.show .pg{width:46%;height:auto}.phone{width:36%;margin-left:-40px}
 .quick+.lead{display:none}}
+.local{font-size:15px;color:var(--ink);font-weight:700;margin:14px 0 0}
 .quick{font-size:19px;font-weight:700;margin:16px 0 0;line-height:1.45}
 """
 GROUPS = {"christmas-eve-box": "holidays", "christmas": "holidays", "christmas-bingo": "holidays", "feelings": "feelings", "kindness": "kindness",
@@ -480,6 +481,7 @@ def page(slug, p):
       <h1>{e(h1)}</h1>
       {quick}<p class="lead">{e(p['lead'])}</p>
       <div class="buy">{buy_btn}<a class="link" href="#inside">See inside first ↓</a></div>
+      <p class="local" data-eur="{p['price']}" hidden></p>
       <p class="safe">{LOCK}Secure checkout with card or PayPal. Your download link appears right after paying and is emailed to you.</p>
       <p class="meta">{meta}</p>
       <ul class="ticks"><li>{TICK}No app, no account</li><li>{TICK}Print at home, as often as you like</li><li>{TICK}Works with any phone camera</li></ul>
@@ -532,6 +534,16 @@ def page(slug, p):
 </main>
 <div class="bar"><span>{e(h1)} · €{p['price']}</span><a class="btn payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy now</a></div>
 <footer><div class="wrap"><span>© 2026 MaryMariiArt, Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe). <a href="#" onclick="mmConsent();return false">Cookie settings</a></span></div></footer>
+<script>
+(function(){{var z='';try{{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}}catch(e){{}}
+var r=null;
+if(/^Europe\\/(London|Belfast|Guernsey|Jersey|Isle_of_Man)$/.test(z))r=['£',0.84];
+else if(/^Pacific\\/(Auckland|Chatham)$/.test(z))r=['NZ$',1.91];
+else if(/^America\\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Montreal|Whitehorse|Yellowknife|Iqaluit|Glace_Bay|Goose_Bay)$/.test(z))r=['C$',1.60];
+else if(/^(America\\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana\\/.*|Kentucky\\/.*)|Pacific\\/Honolulu)$/.test(z))r=['US$',1.16];
+if(!r)return;document.querySelectorAll('.local').forEach(function(el){{var v=(Math.round(parseFloat(el.dataset.eur)*r[1]*2)/2).toFixed(2);
+el.textContent='That\u2019s about '+r[0]+v+'. The price is charged in euros and your bank converts it.';el.hidden=false;}});}})();
+</script>
 <script src="https://payhip.com/payhip.js" async></script>
 <script>
 document.addEventListener('click',function(e){{var a=e.target.closest&&e.target.closest('a[href]');if(!a||!window.goatcounter||!window.goatcounter.count)return;var h=a.getAttribute('href');
