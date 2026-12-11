@@ -82,7 +82,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .buy{margin-top:20px;gap:16px}.hero h1{font-size:44px}
 main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{order:3}section.free{order:4}.faq{order:5}.final{order:6}.sec-grid{padding-top:40px}
 .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(28,37,65,.08);padding:12px 18px;align-items:center;justify-content:space-between;gap:12px}
-.bar span{font-weight:700}.bar .btn{padding:13px 24px;font-size:17px}
+.bar span{display:flex;flex-direction:column;min-width:0;line-height:1.25}.bar b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar small{font-size:14px;color:var(--muted)}.bar .btn{white-space:nowrap;flex-shrink:0;padding:12px 22px;font-size:18px}
+.grid{grid-template-columns:repeat(2,1fr);gap:14px}
 .hero .media{order:0}.show .pg{width:46%;height:auto}.phone{width:36%;margin-left:-40px}
 .quick+.lead{display:none}}
 .local{font-size:15px;color:var(--ink);font-weight:700;margin:14px 0 0}
@@ -155,7 +156,7 @@ main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{or
     <a class="btn payhip-buy-button" data-theme="none" data-product="EGtDe" href="https://payhip.com/b/EGtDe">Buy for €4.99</a>
   </div></section>
 </main>
-<div class="bar"><span>Christmas Dot to Dot · €4.99</span><a class="btn payhip-buy-button" data-theme="none" data-product="EGtDe" href="https://payhip.com/b/EGtDe">Buy now</a></div>
+<div class="bar"><span><b>Christmas Dot to Dot</b><small>€4.99 · instant download</small></span><a class="btn payhip-buy-button" data-theme="none" data-product="EGtDe" href="https://payhip.com/b/EGtDe">Buy now</a></div>
 <footer><div class="wrap"><span>© 2026 MaryMariiArt, Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe). <a href="#" onclick="mmConsent();return false">Cookie settings</a></span></div></footer>
 <script>
 (function(){var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
