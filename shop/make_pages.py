@@ -597,8 +597,9 @@ def overview():
 <link rel="canonical" href="{SITE}/shop/"><link rel="icon" href="../brand/icon-32.png" type="image/png" sizes="32x32">
 <style>{css}
 .pgrid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px;margin:30px 0 60px}}
-.pc{{background:#DDE3EF;border-radius:20px;box-shadow:0 12px 30px rgba(28,37,65,.13),0 2px 6px rgba(28,37,65,.06);overflow:hidden;display:flex;flex-direction:column}}
-.pimg img{{width:100%;height:auto;aspect-ratio:1/1;display:block}}
+.pc{{background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.85);border-radius:24px;box-shadow:0 18px 40px rgba(28,37,65,.12),inset 0 1px 0 rgba(255,255,255,.9);overflow:hidden;display:flex;flex-direction:column}}
+.pimg{{display:block;padding:12px 12px 0}}
+.pimg img{{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:16px;box-shadow:0 10px 24px rgba(28,37,65,.16),0 2px 5px rgba(28,37,65,.08)}}
 .pbody{{padding:14px 16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}}
 .pk{{font-size:.8rem;font-weight:700;color:var(--muted)}}
 .pc h3{{font-size:22px}} .pc h3 a{{text-decoration:none}}
