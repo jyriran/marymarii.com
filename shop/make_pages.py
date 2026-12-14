@@ -354,14 +354,16 @@ PCSS = """
 :root{--ink:#1C2541;--muted:#55617A;--line:#DCE4F2;--soft:#F3F7FF}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.6 Atkinson,system-ui,sans-serif}
+body{margin:0;background:#F3F7FF;color:var(--ink);font:400 18px/1.6 Atkinson,system-ui,sans-serif}
 a{color:inherit}
 .wrap{max-width:1160px;margin:0 auto;padding:0 28px}
-header{background:#fff}
+header{background:#F3F7FF;border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:84px}
 .nav img{height:44px;width:auto;display:block}
 .nav nav a{text-decoration:none;margin-left:28px;font-size:17px}
 .nav nav a:hover{text-decoration:underline}
+.nav nav a.shop{background:#FF5A3C;color:#fff;font-weight:700;padding:10px 20px 9px;border-radius:999px}
+.nav nav a.shop:hover{background:#F04A2C;text-decoration:none}
 .band{height:10px;background:var(--g)}
 h1,h2,h3{font-family:Gluten,cursive;font-weight:800;line-height:1;margin:0}
 h1{font-size:clamp(44px,6.2vw,80px)}
@@ -419,7 +421,7 @@ section{padding:88px 0}
 footer{border-top:1px solid var(--line);padding:32px 0 110px;font-size:15px;color:var(--muted)}
 footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .bar{display:none}
-@media (max-width:860px){.hero,.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.nav nav a:not(.shop){display:none}.show{min-height:0;padding:8px 10px 24px}.show .pg{width:56%}.phone{width:42%;margin-left:-48px}.hero{padding-top:28px;gap:20px}
+@media (max-width:860px){.hero,.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.nav{height:64px}.nav img{height:32px}.nav nav{display:flex;align-items:center;white-space:nowrap}.nav nav a{margin-left:12px;font-size:14px}.nav nav a.shop{padding:7px 14px 6px}.show{min-height:0;padding:8px 10px 24px}.show .pg{width:56%}.phone{width:42%;margin-left:-48px}.hero{padding-top:28px;gap:20px}
 .hero .media{order:-1}.show{min-height:0;padding:0 10px 4px}.note{display:none}
 .lead{font-size:18px;margin-top:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .buy{margin-top:20px;gap:16px}.hero h1{font-size:44px}
@@ -427,8 +429,9 @@ main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{or
 .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(28,37,65,.07);padding:8px 16px calc(8px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:12px}
 .bar span{display:flex;flex-direction:column;min-width:0;line-height:1.25}.bar b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar small{font-size:13px;color:var(--muted)}.bar .btn{white-space:nowrap;flex-shrink:0;padding:9px 18px 6px;font-size:16px}
 .grid{grid-template-columns:repeat(2,1fr);gap:14px}
-.hero .media{order:0}.show .pg{width:46%;height:auto}.phone{width:36%;margin-left:-40px}
+.hero .media{order:-1}.show .pg{width:46%;height:auto}.phone{width:36%;margin-left:-40px}
 .quick+.lead{display:none}}
+@media (max-width:370px){.nav nav a[href$="#how"]{display:none}}
 .local{font-size:15px;color:var(--ink);font-weight:700;margin:14px 0 0}
 .quick{font-size:19px;font-weight:700;margin:16px 0 0;line-height:1.45}
 """
@@ -437,13 +440,14 @@ GROUPS = {"christmas-eve-box": "holidays", "christmas": "holidays", "christmas-b
 GSTYLE = {"holidays": ("Holidays &amp; gifts", "#C93A30", "#B0302A", "#FDEDEB"), "feelings": ("Big feelings &amp; calm down", "#3E8EDE", "#2467AD", "#EAF3FC"),
           "kindness": ("Kindness &amp; friends", "#8A63D2", "#6B45B5", "#F2EDFB"), "school": ("Ready for school", "#4FA85A", "#2F7A3B", "#EDF7EE"),
           "busy": ("Busy &amp; screen-light", "#F2B92F", "#7D5A00", "#FFF6DC")}
-TICK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F7A3B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>'
+TICK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF5A3C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>'
 
 LOCK = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg>'
 
 def page(slug, p):
     e = html.escape
     gid = GROUPS.get(slug, "busy"); glabel, gcol, gtext, gtint = GSTYLE[gid]
+    gcol, gtext, gtint = "#FF5A3C", "#C2381F", "#FFFFFF"  # product pages use the brand palette, like the home page
     grid = "".join(f'<figure><img src="{src}" alt="{e(n)} page" loading="lazy" width="300" height="424"><figcaption>{e(n)}</figcaption></figure>' for src, n in p["grid"])
     heropg = p.get("hero_page") or p["grid"][min(2, len(p["grid"]) - 1)][0]
     inc = "".join(f"<li>{e(x)}</li>" for x in p["included"])
@@ -480,9 +484,8 @@ def page(slug, p):
 <body>
 <header><div class="wrap nav">
   <a href="../../"><img src="../../brand/lockup-ink.png" alt="MaryMarii" width="186" height="56"></a>
-  <nav><a href="../../#how">How it works</a><a href="../../#free">Free page</a><a class="shop" href="../">All pages</a></nav>
+  <nav><a href="../../#how">How it works</a><a href="../../#free">Free page</a><a class="shop" href="../">Shop</a></nav>
 </div></header>
-<div class="band"></div>
 <main>
   <div class="wrap hero">
     <div>
