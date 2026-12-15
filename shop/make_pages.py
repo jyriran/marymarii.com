@@ -230,6 +230,10 @@ PRODUCTS = {
     lead="A Christmas Eve the kids will remember, all evening long: a treasure hunt that leads to their Christmas Eve box, a reindeer hunt, picture bingo with a magic caller and dot-to-dot pages that come alive. No app needed, and you can print it tonight.",
     video=V+"real-scan-reindeer.mp4", poster=V+"real-scan-reindeer.jpg",
     video_note="A real scan: the reindeer page, colored in, comes alive on the phone.",
+    hook="Christmas Eve, 4pm. \u201cIs it time yet?\u201d",
+    adv=V+"evebox-ad.mp4", adv_poster=V+"evebox-ad.jpg",
+    adv_note="Our 20-second film. The room scenes were made with AI; the reindeer coming alive is a real phone recording.",
+    taster="christmas",
     grid_title="What's inside", grid=[(S+f"eb-p{n}.jpg", c) for n, c in [
       (1,"Overview"),(2,"Treasure hunt guide"),(3,"Clue cards"),(4,"More clue cards"),(6,"Reindeer hunt"),(7,"Hunt checklist"),
       (8,"Bingo: how to play"),(9,"Bingo card"),(33,"Calling cards"),(35,"Star markers"),(37,"Hedgehog"),(38,"Gingerbread Man"),
@@ -253,6 +257,7 @@ PRODUCTS = {
   "christmas-bingo": dict(
     short="Christmas Bingo",
     payhip="ReEpa", etsy="4626639011", etsy_label="Get the Eve Box + Bingo pack on Etsy ↗", price="2.99",
+    taster="christmas",
     name="Christmas Bingo with a Magic Caller",
     kicker="12 picture cards · ages 3–8",
     quick="Picture bingo for up to 12 players, with a magic caller on your phone. Print it tonight, no app needed.",
@@ -405,6 +410,25 @@ section{padding:88px 0}
 .free .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:32px}
 .free p{color:#E7E4DF;margin:14px 0 0}
 .free .btn{background:#F2B92F;color:var(--ink)!important}
+.ft-copy{flex:1 1 360px}.ft-box{flex:1 1 340px;max-width:440px}
+.ft-form input[type=email]{width:100%;box-sizing:border-box;font:400 18px/1.3 Atkinson,system-ui,sans-serif;padding:14px 16px;border-radius:14px;border:0;margin:0 0 10px;color:var(--ink)}
+.free .ft-btn{width:100%;background:#FF5A3C!important;color:#fff!important;border:0;cursor:pointer}
+.ft-btn:disabled{opacity:.6}
+.ft-err{display:none;color:#FFB4A6!important;font-size:15px}
+.ft-opt{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;margin-top:14px;color:#E7E4DF}
+.ft-opt input{margin-top:3px}
+.free .ft-small{font-size:12px;margin-top:10px}
+.ft-done{display:none}.ft-done h3{color:#fff;margin:0}
+.ft-dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ft-dl a{color:#fff;border:2px solid #fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;text-decoration:none}
+.ft-back{color:#fff}
+.hook{font:800 clamp(22px,3vw,30px)/1.2 Gluten,"Atkinson",system-ui,sans-serif;color:#FF5A3C;margin:6px 0 4px}
+.tl{margin-top:6px}.tl a{font-weight:700}
+.adv{position:relative;max-width:440px;margin:0 auto;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px rgba(28,37,65,.18)}
+.adv video{display:block;width:100%;height:auto;aspect-ratio:4/5;background:#1C2541}
+.snd{position:absolute;right:12px;bottom:12px;background:rgba(28,37,65,.78);color:#fff;border:0;border-radius:999px;padding:9px 14px;font:700 15px/1 Atkinson,system-ui,sans-serif;cursor:pointer}
+.adnote{font-size:13px;color:var(--muted);text-align:center;margin:10px auto 0;max-width:30em}
+@media (max-width:860px){.adv{max-width:300px}.hook{margin-top:0}}
 .buy .btn,.bar .btn,.payhip-buy-button{background:#FF5A3C!important;color:#fff!important;border:0;box-shadow:none}
 .payhip-buy-button:hover{background:#F04A2C!important}
 @media (min-width:861px){.bar{display:flex!important;position:fixed;right:28px;bottom:28px;z-index:9;transform:translateY(180%);transition:transform .3s ease}.bar.on{transform:none}.bar span{display:none}.bar .btn{font-size:18px;padding:15px 28px 12px;animation:mmbeat 2.8s ease-in-out 1s infinite}}
@@ -463,6 +487,23 @@ def page(slug, p):
     ai = '<p class="ai">Some illustrations were created with the help of AI tools, then turned into dot-to-dot pages and checked by us.</p>' if p.get("ai") else ""
     h1 = p.get("short") or p["name"]
     quick = f'<p class="quick">{e(p["quick"])}</p>' if p.get("quick") else ""
+    hook = f'<p class="hook">{e(p["hook"])}</p>' if p.get("hook") else ""
+    if p.get("adv"):
+        media = (f'<div class="adv"><video id="advid" src="{p["adv"]}" poster="{p["adv_poster"]}" autoplay muted loop playsinline preload="metadata" aria-label="20-second film about the {e(h1)}"></video>'
+                 f'<button class="snd" type="button" aria-pressed="false">🔇 Tap for sound</button></div>'
+                 f'<p class="adnote">{e(p["adv_note"])}</p>')
+    else:
+        media = (f'<div class="show"><img class="pg" src="{heropg}" alt="" width="330" height="467"><div class="phone"><video src="{p["video"]}" poster="{p["poster"]}" autoplay muted loop playsinline aria-label="Sample video: {e(p["video_note"])}"></video></div></div>'
+                 f'<p class="note">{e(p["video_note"])}</p>')
+    if p.get("taster") == "christmas":
+        ft_title, ft_text, ft_button = ("Not ready to buy? Try a free Christmas page.",
+            "Get our Christmas hedgehog dot-to-dot (plus a bonus A is for Alligator) by email. Print it tonight, color it together and scan it. See the magic first, then decide.",
+            "Send me the free pages")
+        taster_link = '<p class="meta tl">Not ready yet? <a href="#free-taster">Try a free Christmas page first ↓</a></p>'
+    else:
+        ft_title, ft_text, ft_button = ("Not sure yet? Try two pages free.",
+            "Print them tonight, color them together and scan them. See the magic before you buy.", "Send me the free pages")
+        taster_link = ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -481,7 +522,7 @@ def page(slug, p):
 :root{{--g:{gcol};--gt:{gtext};--tint:{gtint}}}</style>
 {jsonld(slug, p)}
 </head>
-<body>
+<body id="top">
 <header><div class="wrap nav">
   <a href="../../"><img src="../../brand/lockup-ink.png" alt="MaryMarii" width="186" height="56"></a>
   <nav><a href="../../#how">How it works</a><a href="../../#free">Free page</a><a class="shop" href="../">Shop</a></nav>
@@ -490,9 +531,10 @@ def page(slug, p):
   <div class="wrap hero">
     <div>
       <a class="grp" href="../#{gid}">{glabel}</a>
-      <h1>{e(h1)}</h1>
+      {hook}<h1>{e(h1)}</h1>
       {quick}<p class="lead">{e(p['lead'])}</p>
       <div class="buy">{buy_btn}<a class="link" href="#inside">See inside first ↓</a></div>
+      {taster_link}
       <p class="local" data-eur="{p['price']}" hidden></p>
       <p class="safe">{LOCK}Secure checkout with card or PayPal. Your download link appears right after paying and is emailed to you.</p>
       <p class="meta">{meta}</p>
@@ -500,8 +542,7 @@ def page(slug, p):
       <p class="meta">Giving it as a gift? <a href="../../free/MaryMarii-gift-cards-A4.pdf">Print a free gift card</a> (<a href="../../free/MaryMarii-gift-cards-Letter.pdf">US Letter</a>).</p>
     </div>
     <div class="media">
-      <div class="show"><img class="pg" src="{heropg}" alt="" width="330" height="467"><div class="phone"><video src="{p['video']}" poster="{p['poster']}" autoplay muted loop playsinline aria-label="Sample video: {e(p['video_note'])}"></video></div></div>
-      <p class="note">{e(p['video_note'])}</p>
+      {media}
     </div>
   </div>
 
@@ -512,7 +553,7 @@ def page(slug, p):
 
   <section class="sec-grid" id="inside"><div class="wrap">
     <h2>{e(p['grid_title'])}</h2>
-    <p class="meta">A look at {len(p["grid"])} of the pages. <a href="../../#get-free">Or try 2 free pages first.</a></p>
+    <p class="meta">A look at {len(p["grid"])} of the pages. <a href="#free-taster">Or try 2 free pages first.</a></p>
     <div class="grid">{grid}</div>
   </div></section>
 
@@ -521,9 +562,23 @@ def page(slug, p):
     <div><h3>Good to know</h3><ul><li>Digital download, nothing is shipped. Your download link appears right after paying and is also emailed to you.</li><li>For personal and classroom use. Please don't share or resell the files.</li><li>The magic camera runs in the phone's browser. Nothing is saved or sent.</li></ul></div>
   </div></div>
 
-  <section class="free" style="margin-top:88px"><div class="wrap">
-    <div><h2>Not sure yet? Try two pages free.</h2><p>Print them tonight, color them together and scan them. See the magic before you buy.</p></div>
-    <a class="btn" href="../../#get-free">Get 2 free pages</a>
+  <section class="free" id="free-taster" style="margin-top:88px"><div class="wrap">
+    <div class="ft-copy"><h2>{e(ft_title)}</h2><p>{e(ft_text)}</p></div>
+    <div class="ft-box">
+      <form class="ft-form" novalidate>
+        <input type="email" name="email" placeholder="Your email address" autocomplete="email" required aria-label="Your email address">
+        <button class="btn ft-btn" type="submit">{e(ft_button)}</button>
+        <p class="ft-err" role="alert">Please check your email address and try again.</p>
+        <label class="ft-opt"><input type="checkbox" name="optin"> Also email me new free pages and offers, like a welcome discount. Unsubscribe any time.</label>
+        <p class="ft-small">For grown-ups. We only use your email for this. Sent with MailerLite.</p>
+      </form>
+      <div class="ft-done" aria-live="polite">
+        <h3>Check your inbox 📬</h3>
+        <p>Your free pages are on their way. Can't wait? Download them right here:</p>
+        <div class="ft-dl"><a href="../../free/MaryMarii-free-page-hedgehog-A4.pdf" download>Hedgehog A4</a><a href="../../free/MaryMarii-free-page-hedgehog-Letter.pdf" download>Hedgehog Letter</a><a href="../../free/MaryMarii-free-page-A-alligator-A4.pdf" download>Alligator A4</a><a href="../../free/MaryMarii-free-page-A-alligator-Letter.pdf" download>Alligator Letter</a></div>
+        <p style="margin-top:16px"><a class="ft-back" href="#top">Back to the {e(h1)} ↑</a></p>
+      </div>
+    </div>
   </div></section>
 
   <section class="faq"><div class="wrap">
@@ -567,6 +622,19 @@ else if(/etsy\\.com/i.test(h)){{window.goatcounter.count({{path:'etsy/{p.get("et
 <script>
 (function(){{if(!matchMedia('(min-width:861px)').matches)return;var bar=document.querySelector('.bar'),b=document.querySelector('.buy .btn');if(!bar||!b)return;
 function u(){{var r=b.getBoundingClientRect();bar.classList.toggle('on',r.bottom<0);}}addEventListener('scroll',u,{{passive:true}});u();}})();
+</script>
+<script>
+(function(){{var v=document.getElementById('advid'),s=document.querySelector('.snd');if(!v||!s)return;
+s.addEventListener('click',function(){{v.muted=!v.muted;if(!v.muted){{v.currentTime=0;v.play();}}s.textContent=v.muted?'🔇 Tap for sound':'🔊 Sound on';s.setAttribute('aria-pressed',String(!v.muted));}});}})();
+(function(){{var URL='https://assets.mailerlite.com/jsonp/2853616/forms/206221804399756473/subscribe';
+var box=document.querySelector('.ft-box');if(!box)return;var form=box.querySelector('.ft-form'),done=box.querySelector('.ft-done'),err=box.querySelector('.ft-err'),btn=box.querySelector('.ft-btn'),label=btn.textContent;
+form.addEventListener('submit',function(e){{e.preventDefault();var email=form.email.value.trim();
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){{err.style.display='block';return;}}
+err.style.display='none';btn.disabled=true;btn.textContent='Sending…';
+var fd=new FormData();fd.append('fields[email]',email);if(form.optin.checked)fd.append('gdpr[]','Email');fd.append('ml-submit','1');fd.append('anticsrf','true');
+function ok(){{form.style.display='none';done.style.display='block';if(window.fbq)fbq('track','Lead',{{content_name:'free-pages'}});if(window.goatcounter&&goatcounter.count)goatcounter.count({{path:'free-pages-signup/{slug}',title:'Free pages signup ({slug})',event:true}});}}
+fetch(URL,{{method:'POST',body:fd}}).then(function(r){{return r.json().catch(function(){{return {{success:r.ok}};}});}}).then(function(j){{if(j&&j.success===false)throw new Error('ml');ok();}})
+.catch(function(){{fetch(URL,{{method:'POST',body:fd,mode:'no-cors'}}).then(ok).catch(function(){{btn.disabled=false;btn.textContent=label;err.textContent='Something went wrong. Please try again in a moment.';err.style.display='block';}});}});}});}})();
 </script>
 </body>
 </html>
