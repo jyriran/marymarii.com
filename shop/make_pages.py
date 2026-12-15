@@ -476,7 +476,7 @@ def page(slug, p):
     heropg = p.get("hero_page") or p["grid"][min(2, len(p["grid"]) - 1)][0]
     inc = "".join(f"<li>{e(x)}</li>" for x in p["included"])
     buy_btn = f'<a class="btn payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy for €{p["price"]}</a>'
-    etsy = f' Prefer Etsy? <a href="{ETSY}{p["etsy"]}">{p.get("etsy_label", "Buy it on Etsy")}</a>' if p.get("etsy") else ""
+    etsy = ""  # Etsy link removed from our pages (15 Dec): an Etsy shop with few sales/reviews may put buyers off
     m = re.search(r"(\d+) pages", p["kicker"]); lo, hi = ages(p)
     meta = f'Instant download: {m.group(1) + " pages, " if m else ""}A4 and US Letter, ages {lo}–{hi}.{etsy}'
     steps = p.get("steps") or [("Connect & color", "Print a page, connect the dots and color the picture any way you like."),

@@ -39,7 +39,7 @@ PAGES = {
 <p>We usually reply within one working day.</p>
 <h2>Company</h2>
 <p>MaryMariiArt is run by Blissena OÜ, Estonia.</p>
-<p>You'll also find us on <a href="https://marymariiart.etsy.com" rel="noopener">Etsy</a>.</p>
+
 """),
 }
 CSS = """@font-face{font-family:Gluten;font-weight:800;font-display:swap;src:url(../fonts/gluten-latin-800-normal.woff2) format("woff2")}
