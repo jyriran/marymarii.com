@@ -653,9 +653,10 @@ def overview():
         for s in slugs:
             p = PRODUCTS[s]
             img = f"../img/shop/card-{s}.jpg"
-            cards += f'''<article class="pc"><a href="{s}/" class="pimg"><img src="{img}" alt="" loading="lazy" width="480" height="480"></a>
-<div class="pbody"><span class="pk">{e(p["kicker"])}</span><h3><a href="{s}/">{e(p.get("short", p["name"]))}</a></h3>
-<div class="prow"><span class="price">€{p["price"]}</span><a class="btn sm" href="{s}/">Peek inside</a></div></div></article>'''
+            cards += f'''<article class="pc"><div class="sh-top"><h3><a href="{s}/">{e(p.get("short", p["name"]))}</a></h3><p>MaryMarii wants to share something with you</p></div>
+<a href="{s}/" class="pimg"><img src="{img}" alt="" loading="lazy" width="480" height="480"></a>
+<p class="pk">{e(p["kicker"])} · instant download</p>
+<div class="sh-btns"><a href="{s}/">Peek inside</a><a class="buy payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy · €{p["price"]}</a></div></article>'''
         cards += '</div></section>'
     css = CSS.replace("../../", "../")
     return f"""<!DOCTYPE html>
@@ -665,17 +666,18 @@ def overview():
 <link rel="canonical" href="{SITE}/shop/"><link rel="icon" href="../brand/icon-32.png" type="image/png" sizes="32x32">
 <style>{css}
 .pgrid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px;margin:30px 0 60px}}
-.pc{{background:rgba(255,255,255,.42);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.85);border-radius:24px;box-shadow:0 18px 40px rgba(28,37,65,.12),inset 0 1px 0 rgba(255,255,255,.9);overflow:hidden;display:flex;flex-direction:column}}
-.pimg{{display:block;padding:12px 12px 0}}
-.pimg img{{width:100%;height:auto;aspect-ratio:1/1;display:block;border-radius:16px;box-shadow:0 10px 24px rgba(28,37,65,.16),0 2px 5px rgba(28,37,65,.08)}}
-.pbody{{padding:14px 16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}}
-.pk{{font-size:.8rem;font-weight:700;color:var(--muted)}}
-.pc h3{{font-size:22px}} .pc h3 a{{text-decoration:none}}
-.prow{{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:auto}}
-.prow .btn{{text-align:center}}
-.btn.sm{{padding:11px 16px 8px;font-size:17px;white-space:nowrap;border:0;box-shadow:none}}
-.btn.sm:hover{{background:#F04A2C}}
-.pc .price{{font-size:30px}}
+.pc{{background:#fff;border-radius:28px;box-shadow:0 20px 44px rgba(28,37,65,.14),0 2px 6px rgba(28,37,65,.06);overflow:hidden;display:flex;flex-direction:column;text-align:center}}
+.sh-top{{padding:22px 18px 16px}}
+.pc h3{{font-size:26px;line-height:1.1}} .pc h3 a{{text-decoration:none;color:var(--ink)}}
+.sh-top p{{margin:8px 0 0;font-size:14px;line-height:1.35;color:var(--muted)}}
+.pimg{{display:block}}
+.pimg img{{width:100%;height:auto;aspect-ratio:1/1;display:block}}
+.pk{{font-size:13px;font-weight:700;color:var(--muted);margin:12px 14px 12px}}
+.sh-btns{{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #E3E8F2;margin-top:auto}}
+.sh-btns a{{padding:16px 8px 15px;font-size:18px;font-weight:700;text-decoration:none;color:var(--ink)}}
+.sh-btns a+a{{border-left:1px solid #E3E8F2}}
+.sh-btns a.buy{{color:#E5432A}}
+.sh-btns a:hover,.sh-btns a:focus-visible{{background:#F3F7FF}}
 .grp{{padding:34px 0 0}} .grp h2{{font-size:34px}} .glead{{color:var(--muted);margin:6px 0 0;max-width:640px}}
 .jump{{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0 0}} .jump a{{background:#fff;border:2px solid var(--ink);border-radius:30px;padding:8px 16px 6px;font-weight:700;text-decoration:none}}
 </style></head><body>
@@ -686,6 +688,10 @@ def overview():
 <nav class="jump"><a href="#holidays">🎄 Holidays & gifts</a><a href="#feelings">💛 Big feelings</a><a href="#kindness">🤝 Kindness</a><a href="#school">✏️ Ready for school</a><a href="#busy">❄️ Busy & screen-light</a></nav></div>
 {cards}<div style="height:60px"></div></main>
 <footer><div class="wrap"><span>© 2026 MaryMariiArt · Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe or PayPal).</span><span class="legal"><a href="../privacy/">Privacy policy</a> · <a href="../terms/">Terms of sale</a> · <a href="../contact/">Contact</a></span></div></footer>
+<script src="https://payhip.com/payhip.js" async></script>
+<script>
+document.addEventListener('click',function(e){{var a=e.target.closest&&e.target.closest('a.buy');if(!a||!window.goatcounter||!window.goatcounter.count)return;window.goatcounter.count({{path:'buy-shop/'+(a.dataset.product||''),title:'Buy click (shop overview)',event:true}});}});
+</script>
 <script data-goatcounter="https://marymarii.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../consent.js" defer></script>
 </body></html>
