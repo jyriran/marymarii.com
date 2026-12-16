@@ -704,7 +704,7 @@ if __name__ == "__main__":
         open(f"shop/{s}/index.html", "w").write(page(s, PRODUCTS[s]))
         print("built shop/%s/index.html" % s)
     open("shop/index.html", "w").write(overview()); print("built shop/index.html")
-    urls = [SITE + "/", SITE + "/shop/"] + [f"{SITE}/shop/{k}/" for k in PRODUCTS]
+    urls = [SITE + "/", SITE + "/shop/"] + [f"{SITE}/shop/{k}/" for k in PRODUCTS] + [SITE + "/teachers/"]
     open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{u}</loc></url>" for u in urls) + "</urlset>\n")
     L = ["# MaryMarii", "", "> Printable activity pages for kids ages 3–8 (dot-to-dot, letter and number tracing, Christmas games) that come alive in augmented reality: a grown-up scans the QR code on the colored page with a normal phone camera and the child's own drawing moves on screen. No app, no account; nothing is uploaded. Instant PDF download (A4 + US Letter), print at home. Sold by MaryMariiArt (Blissena OÜ, Estonia).", "",
          "Good gift for: parents, grandparents, teachers and homeschoolers looking for an inexpensive, screen-light hands-on activity, a Christmas Eve box filler or a stocking stuffer.", "", "## Products", ""]
