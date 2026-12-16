@@ -102,7 +102,10 @@ PRODUCTS = {
     payhip="fFsvI", etsy="4624719417", price="9.99",
     name="Preschool Learning Bundle: ABC A–Z + Numbers 1–20",
     kicker="46 pages · ages 3–6 · save 33%",
-    lead="Get ready for school with pages they want to finish. All 26 letters and numbers 1–20 build pencil control, letters and counting, and every page ends with a magic moment: the animal comes alive when you scan it. Save 33% compared with buying the sets separately.",
+    hook="Screen time that starts with a pencil.",
+    lead="They trace the letter, join the dots and color the animal first. Only then does your phone come out, to bring their own drawing to life. All 26 letters and numbers 1–20 build pencil control, letters and counting. Save 33% compared with buying the sets separately.",
+    adv=V+"az-ad.mp4", adv_poster=V+"az-ad.jpg",
+    adv_note="Our 16-second film. The table scenes were made with AI; the narwhal coming alive is a real phone recording.",
     video=V+"real-scan-narwhal.mp4", poster=V+"real-scan-narwhal.jpg",
     video_note="Real phone, real page, no edits: N is for Narwhal, scanned with the magic camera.",
     grid_title="All 46 pages", grid=[(S+f"abc-{c}.jpg", f"{c.upper()} · {a.replace('_',' ')}") for c, a in zip("abcdefghijklmnopqrstuvwxyz", AM + NZ)]
