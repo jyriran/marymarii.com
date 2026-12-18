@@ -2,6 +2,7 @@
 """Builds the product pages under /shop/<slug>/index.html from the PRODUCTS list.
 Run from the repo root:  python3 shop/make_pages.py [slug ...]"""
 import sys, os, html
+import datetime as _dt
 
 SITE = "https://marymarii.com"
 ETSY = "https://www.etsy.com/listing/"
@@ -111,7 +112,7 @@ PRODUCTS = {
     grid_title="All 46 pages", grid=[(S+f"abc-{c}.jpg", f"{c.upper()} · {a.replace('_',' ')}") for c, a in zip("abcdefghijklmnopqrstuvwxyz", AM + NZ)]
                                    + [(S+f"n{i}.jpg", f"{i} · {a}") for i, a in enumerate(N123, 1)],
     included=["Letter Tracing A–M (13 pages), Letter Tracing N–Z (13 pages) and Number Tracing 1–20 (20 pages)",
-              "€14.97 if bought separately, €9.99 together",
+              "€14.97 if bought separately, €9.99 together (€4.00 in our sale until 10 Jan)" if _dt.date.today().isoformat() <= "2027-01-10" else "€14.97 if bought separately, €9.99 together",
               "Every page has a QR code for the magic camera",
               "2 PDF files: A4 and US Letter (55 pages each, with covers and how-it-works pages)",
               "Made for black-and-white printers"],
@@ -287,6 +288,24 @@ PRODUCTS = {
   ),
 }
 
+# --- Launch sale (JR, 18 Dec 2026): same % as the Payhip "Run Sale" campaigns and the Etsy sales.
+# Pages built after SALE_END show normal prices again (rebuild on 11 Jan).
+SALE_END, SALE_END_TXT = "2027-01-10", "10 Jan"
+SALE = {"learning-bundle": 60, "christmas-eve-box": 50, "christmas-bingo": 0}  # everything else 40%
+import datetime as _dt
+from decimal import Decimal as _D, ROUND_HALF_UP as _UP
+if _dt.date.today().isoformat() <= SALE_END:
+    for _k, _p in PRODUCTS.items():
+        _pct = SALE.get(_k, 40)
+        if _pct:
+            _p["was"], _p["sale_pct"] = _p["price"], _pct
+            _p["price"] = str((_D(_p["price"]) * (100 - _pct) / 100).quantize(_D("0.01"), rounding=_UP))
+def price_html(p):
+    return f'<s>€{p["was"]}</s> €{p["price"]}' if p.get("was") else f'€{p["price"]}'
+def sale_note(p):
+    return f'<p class="sale">{p["sale_pct"]}% off until {SALE_END_TXT}</p>' if p.get("was") else ""
+
+
 CSS = """
 @font-face{font-family:Gluten;font-weight:600;font-display:swap;src:url(../../fonts/gluten-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Gluten;font-weight:800;font-display:swap;src:url(../../fonts/gluten-latin-800-normal.woff2) format("woff2")}
@@ -351,7 +370,7 @@ def jsonld(slug, p):
             "image": f"{SITE}/img/shop/card-{slug}.jpg", "url": f"{SITE}/shop/{slug}/", "sku": "MM-" + p["payhip"],
             "brand": {"@type": "Brand", "name": "MaryMarii"}, "category": "Printable kids activity pages (digital download)",
             "audience": {"@type": "PeopleAudience", "suggestedMinAge": lo, "suggestedMaxAge": hi},
-            "offers": {"@type": "Offer", "price": p["price"], "priceCurrency": "EUR", "availability": "https://schema.org/InStock",
+            "offers": {"@type": "Offer", "price": p["price"], "priceCurrency": "EUR", **({"priceValidUntil": SALE_END} if p.get("was") else {}), "availability": "https://schema.org/InStock",
                        "url": f"{SITE}/shop/{slug}/", "seller": {"@type": "Organization", "name": "MaryMariiArt (Blissena OÜ)"}}}
     return '<script type="application/ld+json">' + json.dumps(prod, ensure_ascii=False) + '</script>'
 
@@ -432,6 +451,7 @@ section{padding:88px 0}
 .snd{position:absolute;right:12px;bottom:12px;background:rgba(28,37,65,.78);color:#fff;border:0;border-radius:999px;padding:9px 14px;font:700 15px/1 Atkinson,system-ui,sans-serif;cursor:pointer}
 .adnote{font-size:13px;color:var(--muted);text-align:center;margin:10px auto 0;max-width:30em}
 @media (max-width:860px){.adv{max-width:300px}.hook{margin-top:0}}
+.sale{margin:12px 0 0;font-weight:700;color:#C2381F}.btn s,.bar s,.buy s,.meta s{opacity:.7;font-weight:400;margin-right:4px}
 .buy .btn,.bar .btn,.payhip-buy-button{background:#FF5A3C!important;color:#fff!important;border:0;box-shadow:none}
 .payhip-buy-button:hover{background:#F04A2C!important}
 @media (min-width:861px){.bar{display:flex!important;position:fixed;right:28px;bottom:28px;z-index:9;transform:translateY(180%);transition:transform .3s ease}.bar.on{transform:none}.bar span{display:none}.bar .btn{font-size:18px;padding:15px 28px 12px;animation:mmbeat 2.8s ease-in-out 1s infinite}}
@@ -478,7 +498,7 @@ def page(slug, p):
     grid = "".join(f'<figure><img src="{src}" alt="{e(n)} page" loading="lazy" width="300" height="424"><figcaption>{e(n)}</figcaption></figure>' for src, n in p["grid"])
     heropg = p.get("hero_page") or p["grid"][min(2, len(p["grid"]) - 1)][0]
     inc = "".join(f"<li>{e(x)}</li>" for x in p["included"])
-    buy_btn = f'<a class="btn payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy for €{p["price"]}</a>'
+    buy_btn = f'<a class="btn payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy for {price_html(p)}</a>'
     etsy = ""  # Etsy link removed from our pages (15 Dec): an Etsy shop with few sales/reviews may put buyers off
     m = re.search(r"(\d+) pages", p["kicker"]); lo, hi = ages(p)
     meta = f'Instant download: {m.group(1) + " pages, " if m else ""}A4 and US Letter, ages {lo}–{hi}.{etsy}'
@@ -537,6 +557,7 @@ def page(slug, p):
       {hook}<h1>{e(h1)}</h1>
       {quick}<p class="lead">{e(p['lead'])}</p>
       <div class="buy">{buy_btn}<a class="link" href="#inside">See inside first ↓</a></div>
+      {sale_note(p)}
       {taster_link}
       <p class="local" data-eur="{p['price']}" hidden></p>
       <p class="safe">{LOCK}Secure checkout with card or PayPal. Your download link appears right after paying and is emailed to you.</p>
@@ -598,11 +619,11 @@ def page(slug, p):
 
   <section class="final"><div class="wrap">
     <h2>{e(p["final"])}</h2>
-    <p class="meta">Instant download, €{p['price']}</p>
+    <p class="meta">Instant download, {price_html(p)}</p>
     {buy_btn}
   </div></section>
 </main>
-<div class="bar"><span><b>{e(h1)}</b><small>€{p['price']} · instant download</small></span><a class="btn payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy now</a></div>
+<div class="bar"><span><b>{e(h1)}</b><small>{price_html(p)} · instant download</small></span><a class="btn payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy now</a></div>
 <footer><div class="wrap"><span>© 2026 MaryMariiArt, Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe or PayPal).</span><span class="legal"><a href="../../privacy/">Privacy policy</a> · <a href="../../terms/">Terms of sale</a> · <a href="../../contact/">Contact</a> · <a href="#" onclick="mmConsent();return false">Cookie settings</a></span></div></footer>
 <script>
 (function(){{var z='';try{{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}}catch(e){{}}
@@ -659,7 +680,7 @@ def overview():
             cards += f'''<article class="pc"><div class="sh-top"><h3><a href="{s}/">{e(p.get("short", p["name"]))}</a></h3><p>MaryMarii wants to share something with you</p></div>
 <a href="{s}/" class="pimg"><img src="{img}" alt="" loading="lazy" width="480" height="480"></a>
 <p class="pk">{e(p["kicker"])} · instant download</p>
-<div class="sh-btns"><a href="{s}/">Peek inside</a><a class="buy payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy · €{p["price"]}</a></div></article>'''
+<div class="sh-btns"><a href="{s}/">Peek inside</a><a class="buy payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy · {price_html(p)}</a></div></article>'''
         cards += '</div></section>'
     css = CSS.replace("../../", "../")
     return f"""<!DOCTYPE html>
