@@ -405,6 +405,7 @@ h2{font-size:clamp(34px,4.4vw,52px)}
 .link{font-weight:700}
 .meta{font-size:16px;color:var(--muted);margin:18px 0 0}
 .safe{font-size:15px;color:var(--muted);margin:12px 0 0}
+.guar{display:flex;gap:8px;align-items:flex-start;font-size:15px;margin:14px 0 0;line-height:1.45}.guar svg{flex:none;margin-top:3px}.guar a{color:inherit}
 .ticks{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:8px;font-size:17px}
 .ticks li{display:flex;gap:10px;align-items:center}
 .ticks svg{flex:none}
@@ -526,7 +527,7 @@ def page(slug, p):
     else:
         ft_title, ft_text, ft_button = ("Not sure yet? Try two pages free.",
             "Print them tonight, color them together and scan them. See the magic before you buy.", "Send me the free pages")
-        taster_link = ""
+        taster_link = '<p class="meta tl">Not sure yet? <a href="#free-taster">Try two pages free first ↓</a></p>'
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -560,6 +561,7 @@ def page(slug, p):
       {sale_note(p)}
       {taster_link}
       <p class="local" data-eur="{p['price']}" hidden></p>
+      <p class="guar">{TICK}<span><strong>The magic works, or your money back.</strong> If a page doesn't come alive on your phone, email us and we'll refund you in full. <a href="../../terms/">Terms</a></span></p>
       <p class="safe">{LOCK}Secure checkout with card or PayPal. Your download link appears right after paying and is emailed to you.</p>
       <p class="meta">{meta}</p>
       <ul class="ticks"><li>{TICK}No app, no account</li><li>{TICK}Print at home, as often as you like</li><li>{TICK}Works with any phone camera</li></ul>
