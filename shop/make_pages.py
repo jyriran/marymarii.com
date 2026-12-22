@@ -100,7 +100,7 @@ PRODUCTS = {
   ),
   "learning-bundle": dict(
     short="Preschool Learning Bundle",
-    payhip="fFsvI", etsy="4624719417", price="9.99",
+    story="story-learning-bundle.html", payhip="fFsvI", etsy="4624719417", price="9.99",
     name="Preschool Learning Bundle: ABC A–Z + Numbers 1–20",
     kicker="46 pages · ages 3–6 · save 33%",
     hook="Screen time that starts with a pencil.",
@@ -528,6 +528,10 @@ def page(slug, p):
         ft_title, ft_text, ft_button = ("Not sure yet? Try two pages free.",
             "Print them tonight, color them together and scan them. See the magic before you buy.", "Send me the free pages")
         taster_link = '<p class="meta tl">Not sure yet? <a href="#free-taster">Try two pages free first ↓</a></p>'
+    story = ""
+    if p.get("story"):
+        story = (open(os.path.join(os.path.dirname(os.path.abspath(__file__)), p["story"])).read()
+                 .replace("__PAYHIP__", p["payhip"]).replace("__PRICE__", price_html(p) + (" until " + SALE_END_TXT if p.get("was") else "")))
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -552,6 +556,7 @@ def page(slug, p):
   <nav><a href="../../#how">How it works</a><a href="../../#free">Free page</a><a class="shop" href="../">Shop</a></nav>
 </div></header>
 <main>
+  {story}
   <div class="wrap hero">
     <div>
       <a class="grp" href="../#{gid}">{glabel}</a>
