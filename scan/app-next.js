@@ -359,6 +359,15 @@ function buildCharacter() {
     patchMat.vertexShader = patchMat.vertexShader.replace('varying vec2 vP;', 'varying vec2 vP; varying vec2 vQ;').replace('vP = position.xy;', 'vP = position.xy; vQ = uv;');
     patchMat.fragmentShader = patchMat.fragmentShader.replace('varying vec2 vP;', 'varying vec2 vP; varying vec2 vQ;')
       .replace('uOpacity);', 'uOpacity * smoothstep(0.0, 0.008, min(min(vQ.x, 1.0 - vQ.x), min(vQ.y, 1.0 - vQ.y))));');
+    // each corner's paper color: the brightest of a few spots, and never much darker than the other corners (ink and crayon are darker than paper)
+    patchMat.fragmentShader = patchMat.fragmentShader.replace('void main(){', `vec3 hiOf(vec3 a, vec3 b){ return dot(b, vec3(1.0)) > dot(a, vec3(1.0)) ? b : a; }
+      vec3 pap(vec2 p){ vec2 d = sign((uPaper[0] + uPaper[3]) * 0.5 - p) * 0.016; vec3 c = cam(p);
+        c = hiOf(c, cam(p + vec2(d.x, 0.0))); c = hiOf(c, cam(p + vec2(0.0, d.y))); c = hiOf(c, cam(p + vec2(2.0 * d.x, 0.0)));
+        c = hiOf(c, cam(p + vec2(0.0, 2.0 * d.y))); return hiOf(c, cam(p + 1.4 * d)); }
+      void main(){
+        vec3 k0 = pap(uPaper[0]), k1 = pap(uPaper[1]), k2 = pap(uPaper[2]), k3 = pap(uPaper[3]), kt = hiOf(hiOf(k0, k1), hiOf(k2, k3));
+        k0 = max(k0, kt * 0.7); k1 = max(k1, kt * 0.7); k2 = max(k2, kt * 0.7); k3 = max(k3, kt * 0.7);`)
+      .replace('mix(cam(uPaper[0]), cam(uPaper[1]), u), bot = mix(cam(uPaper[2]), cam(uPaper[3]), u)', 'mix(k0, k1, u), bot = mix(k2, k3, u)');
     coverBox(data.region);
   }
   patch.position.z = 0.0005; patch.renderOrder = 1;
@@ -891,7 +900,7 @@ async function loadHero() {
   if (!HERO.want || HERO.video) return;
   try {
     const base = `hero/${sheetKey.slice(4)}`;
-    HERO.meta = await (await fetch(`${base}.json?v=2`)).json();
+    HERO.meta = await (await fetch(`${base}.json?v=3`)).json();
     const v = HERO.video = document.createElement('video');
     v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
     const kinds = v.canPlayType('video/mp4; codecs="avc1.640028"') ? ['mp4'] : ['mp4', 'webm'];
@@ -905,6 +914,7 @@ async function loadHero() {
 function coverBox([rx0, ry0, rx1, ry1]) {
   const a = toLocal(rx0, ry0), b = toLocal(rx1, ry1);
   patch.geometry.dispose(); patch.geometry = new THREE.PlaneGeometry(b.x - a.x, a.y - b.y).translate((a.x + b.x) / 2, (a.y + b.y) / 2, 0);
+  patchMat.uniforms.uPaper.value = [[rx0 + 5, ry0 + 5], [rx1 - 5, ry0 + 5], [rx0 + 5, ry1 - 5], [rx1 - 5, ry1 - 5]].map(([x, y]) => toLocal(x, y));   // its corners are empty paper
 }
 function buildHero() {
   if (HERO.meta.cover) coverBox(HERO.meta.cover[paperSize]);
@@ -1408,9 +1418,40 @@ async function startWith(stream) {
   setState('scanning');
 }
 
+/* the phone's normal 1x camera: some Android browsers hand over the telephoto lens or a zoomed-in picture */
+async function openCamera() {
+  const size = { width: { ideal: 1280 }, height: { ideal: 960 }, aspectRatio: { ideal: 4 / 3 } }, info = [];
+  let stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', ...size } });
+  try {
+    let track = stream.getVideoTracks()[0];
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    info.push('got: ' + track.label, 'all: ' + cams.map(c => c.label).join(' | '));
+    const back = cams.filter(c => /facing back/i.test(c.label)).map(c => ({ c, n: +((c.label.match(/camera2?\s*(\d+)/i) || [])[1] ?? 99) })).sort((x, y) => x.n - y.n);
+    const want = back.length && back[0].c;                       // Android numbers the main back camera lowest
+    if (want && want.label !== track.label) {
+      stream.getTracks().forEach(t => t.stop());
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { deviceId: { exact: want.deviceId }, ...size } }); }
+      catch (e) { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', ...size } }); }
+      track = stream.getVideoTracks()[0]; info.push('now: ' + track.label);
+    }
+    const caps = track.getCapabilities ? track.getCapabilities() : {}, z = track.getSettings ? track.getSettings().zoom : undefined;
+    if (caps.zoom) {
+      info.push(`zoom ${z} (${caps.zoom.min}-${caps.zoom.max})`);
+      const one = Math.max(caps.zoom.min, Math.min(1, caps.zoom.max));
+      if (z !== undefined && z !== one) { await track.applyConstraints({ advanced: [{ zoom: one }] }).catch(() => {}); info.push('set ' + track.getSettings().zoom); }
+    }
+  } catch (e) { info.push(String(e)); }
+  if (params.get('cam')) {                                        // test only: say which camera this is
+    const st = stream.getVideoTracks()[0].getSettings(), el = document.createElement('div');
+    el.style.cssText = 'position:fixed;left:8px;right:8px;top:64px;z-index:99;font:12px/1.4 monospace;color:#fff;background:rgba(0,0,0,.6);padding:8px;border-radius:8px;white-space:pre-wrap;pointer-events:none';
+    el.textContent = info.concat(`picture ${st.width}x${st.height}`).join('\n'); document.body.appendChild(el);
+  }
+  return stream;
+}
+
 $('start-btn').addEventListener('click', async () => {
     try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } } });
+    const stream = await openCamera();
     await startWith(stream);
     // phone flashlight, where the browser allows it: dim rooms make the page hard to find
     const track = stream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
