@@ -60,11 +60,21 @@ const arScene = new THREE.Scene(), arCam = new THREE.Camera();
 const overlayScene = new THREE.Scene();
 const crop = new THREE.Vector2(1, 1);
 
+const softCv = document.createElement('canvas'); softCv.width = 12; softCv.height = 16;   // a tiny copy of the picture = its blur
+const softG = softCv.getContext('2d'), softTex = new THREE.CanvasTexture(softCv); softTex.minFilter = THREE.LinearFilter; softTex.generateMipmaps = false;
+let softT = 0;
 const bgMat = new THREE.ShaderMaterial({
-  uniforms: { uVideo: { value: null }, uScale: { value: crop } },
+  uniforms: { uSoft: { value: softTex }, uVideo: { value: null }, uScale: { value: crop } },
   vertexShader: `varying vec2 vUv; uniform vec2 uScale;
     void main(){ vUv = (position.xy / uScale) * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.999, 1.0); }`,
-  fragmentShader: `varying vec2 vUv; uniform sampler2D uVideo; void main(){ gl_FragColor = texture2D(uVideo, vUv); }`,
+  // the whole camera picture is shown; a soft blur of it fills the rest of a tall screen
+  fragmentShader: `varying vec2 vUv; uniform sampler2D uVideo; uniform sampler2D uSoft; uniform vec2 uScale;
+    void main(){
+      if (vUv.x >= 0.0 && vUv.x <= 1.0 && vUv.y >= 0.0 && vUv.y <= 1.0) { gl_FragColor = texture2D(uVideo, vUv); return; }
+      vec2 q = (vUv - 0.5) * min(uScale.x, uScale.y) + 0.5; vec3 c = vec3(0.0);
+      for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) c += texture2D(uSoft, clamp(q + (vec2(float(i), float(j)) - 1.5) * vec2(0.05, 0.04), 0.03, 0.97)).rgb;
+      gl_FragColor = vec4(c / 16.0 * 0.62, 1.0);
+    }`,
   depthTest: false, depthWrite: false,
 });
 const bgQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat);
@@ -346,9 +356,10 @@ function buildCharacter() {
   const pg = new THREE.ShapeGeometry(sil.map(poly => new THREE.Shape(grow(poly, 14).map(([x, y]) => toLocal(x, y)))));
   patch = new THREE.Mesh(pg, patchMat);
   if (HERO.want) {                                     // premium pages: the whole drawing, dots and numbers leave the paper
-    const [rx0, ry0, rx1, ry1] = data.region, a = toLocal(rx0, ry0), b = toLocal(rx1, ry1);
-    pg.dispose(); patch.geometry = new THREE.PlaneGeometry(b.x - a.x, a.y - b.y).translate((a.x + b.x) / 2, (a.y + b.y) / 2, 0);
-    patchMat.fragmentShader = patchMat.fragmentShader.replace('uOpacity);', 'uOpacity * smoothstep(0.0, 0.02, u) * smoothstep(0.0, 0.02, 1.0 - u) * smoothstep(0.0, 0.02, v) * smoothstep(0.0, 0.02, 1.0 - v));');
+    patchMat.vertexShader = patchMat.vertexShader.replace('varying vec2 vP;', 'varying vec2 vP; varying vec2 vQ;').replace('vP = position.xy;', 'vP = position.xy; vQ = uv;');
+    patchMat.fragmentShader = patchMat.fragmentShader.replace('varying vec2 vP;', 'varying vec2 vP; varying vec2 vQ;')
+      .replace('uOpacity);', 'uOpacity * smoothstep(0.0, 0.008, min(min(vQ.x, 1.0 - vQ.x), min(vQ.y, 1.0 - vQ.y))));');
+    coverBox(data.region);
   }
   patch.position.z = 0.0005; patch.renderOrder = 1;
   patch.visible = false;   // the printed drawing stays on the paper; a thick copy pops out of it
@@ -569,7 +580,7 @@ function resize() {
   renderer.setSize(w, h, false);
   if (video.videoWidth) {
     const va = video.videoWidth / video.videoHeight, sa = w / h;
-    if (va > sa) crop.set(va / sa, 1); else crop.set(1, sa / va);
+    if (va > sa) crop.set(1, sa / va); else crop.set(va / sa, 1);   // show the whole camera picture, never a cropped (zoomed-in) one
   }
   const C = new THREE.Matrix4().makeScale(crop.x, crop.y, 1);
   arCam.projectionMatrix.copy(C).multiply(P);
@@ -880,7 +891,7 @@ async function loadHero() {
   if (!HERO.want || HERO.video) return;
   try {
     const base = `hero/${sheetKey.slice(4)}`;
-    HERO.meta = await (await fetch(`${base}.json?v=1`)).json();
+    HERO.meta = await (await fetch(`${base}.json?v=2`)).json();
     const v = HERO.video = document.createElement('video');
     v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
     const kinds = v.canPlayType('video/mp4; codecs="avc1.640028"') ? ['mp4'] : ['mp4', 'webm'];
@@ -890,17 +901,23 @@ async function loadHero() {
     v.play().catch(() => {});            // muted: allowed after the tap that started the camera
   } catch (e) { HERO.want = false; }     // no clip: the child's own cut-out simply carries on
 }
+/* the paper patch reaches just around the outermost printed numbers */
+function coverBox([rx0, ry0, rx1, ry1]) {
+  const a = toLocal(rx0, ry0), b = toLocal(rx1, ry1);
+  patch.geometry.dispose(); patch.geometry = new THREE.PlaneGeometry(b.x - a.x, a.y - b.y).translate((a.x + b.x) / 2, (a.y + b.y) / 2, 0);
+}
 function buildHero() {
+  if (HERO.meta.cover) coverBox(HERO.meta.cover[paperSize]);
   const m = HERO.meta, drawH = (data.base[1] - data.top[1]) * scaleT() / mw, drawW = (data.region[2] - data.region[0] - 24) * scaleT() / mw,
     k = Math.sqrt((drawH / m.bodyH) * (drawW / m.bodyW)) * 1.1;   // as big as the drawing, whatever its shape
   const tex = new THREE.VideoTexture(HERO.video); tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false;
   const V = a => new THREE.Vector3(a[0] / 255, a[1] / 255, a[2] / 255);
   HERO.mat = new THREE.ShaderMaterial({
     uniforms: { uMap: { value: tex }, uRefA: { value: V(m.ref[0]) }, uRefB: { value: V(m.ref[1]) }, uA: { value: V(m.ref[0]) }, uB: { value: V(m.ref[1]) },
-      uMix: { value: new THREE.Vector2(0, 0) }, uFlash: { value: 0 }, uH: { value: m.h } },
+      uMix: { value: new THREE.Vector2(0, 0) }, uFlash: { value: 0 }, uH: { value: m.h }, uLight: { value: new THREE.Vector3(1, 1, 1) } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     // the clip holds the picture on top and, below it, where the character is (r), its body (g) and its belly (b)
-    fragmentShader: `varying vec2 vUv; uniform sampler2D uMap; uniform vec3 uRefA; uniform vec3 uRefB; uniform vec3 uA; uniform vec3 uB; uniform vec2 uMix; uniform float uFlash; uniform float uH;
+    fragmentShader: `varying vec2 vUv; uniform sampler2D uMap; uniform vec3 uRefA; uniform vec3 uRefB; uniform vec3 uA; uniform vec3 uB; uniform vec2 uMix; uniform float uFlash; uniform float uH; uniform vec3 uLight;
       float lum(vec3 c){ return dot(c, vec3(0.3, 0.59, 0.11)); }
       vec3 dye(vec3 c, vec3 ref, vec3 to){           // keep the drawn light and shadow, change the paint
         float l = lum(c) / max(lum(ref), 0.05);
@@ -914,7 +931,7 @@ function buildHero() {
         vec3 c = texture2D(uMap, vec2(vUv.x, y + 0.5)).rgb, o = c;
         c = mix(c, dye(o, uRefA, uA), smoothstep(0.1, 0.8, k.g) * uMix.x);
         c = mix(c, dye(o, uRefB, uB), smoothstep(0.1, 0.8, k.b) * uMix.y);
-        c = mix(c, vec3(1.0, 0.97, 0.85), uFlash);
+        c = mix(c * uLight, vec3(1.0, 0.97, 0.85), uFlash);
         gl_FragColor = vec4(c, a);
       }`,
     transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
@@ -951,6 +968,22 @@ function heroColors() {
   if (A) U.uA.value.copy(A);
   if (Bc) U.uB.value.copy(Bc); else if (A) U.uB.value.set(0.98, 0.965, 0.92);     // belly left white stays paper-white
 }
+/* the character stands in the same light as the page: warm lamp, dim room or bright day */
+const LIGHT = { t: 9, cv: null, to: new THREE.Vector3(1, 1, 1) };
+function roomLight(dt) {
+  LIGHT.t += dt;
+  if (LIGHT.t > 0.5 && video.videoWidth) {
+    LIGHT.t = 0;
+    if (!LIGHT.cv) { LIGHT.cv = document.createElement('canvas'); LIGHT.cv.width = 36; LIGHT.cv.height = 48; LIGHT.g = LIGHT.cv.getContext('2d', { willReadFrequently: true }); }
+    LIGHT.g.drawImage(video, 0, 0, 36, 48);
+    const d = LIGHT.g.getImageData(6, 8, 24, 32).data, a = [];
+    for (let i = 0; i < d.length; i += 4) a.push([d[i], d[i + 1], d[i + 2]]);
+    a.sort((x, y) => (x[0] + x[1] + x[2]) - (y[0] + y[1] + y[2]));
+    const q = a.slice(Math.floor(a.length * 0.6), Math.floor(a.length * 0.9)), m = k => q.reduce((n, c) => n + c[k], 0) / q.length / 242;   // the paper around the drawing
+    LIGHT.to.set(...[0, 1, 2].map(k => THREE.MathUtils.clamp(0.22 + 0.78 * m(k), 0.45, 1)));
+  }
+  HERO.mat.uniforms.uLight.value.lerp(LIGHT.to, Math.min(1, dt * 3));
+}
 function heroSwap() {
   HERO.on = HERO.done = true; HERO.t = 0; HERO.flash = 1;
   HERO.video.currentTime = 0; HERO.video.play().catch(() => {});
@@ -961,6 +994,8 @@ function stepHero(dt) {
   if (!HERO.want || !HERO.ready) return;
   if (!HERO.mesh) buildHero();
   if (HERO.pick) { HERO.pick = false; heroColors(); }
+  if (!HERO.done) heroSwap();                    // the film character rises straight from the page, no flat cut-out first
+  roomLight(dt);
   bodyG.visible = !HERO.on; HERO.mesh.visible = HERO.on;
   for (const p of toon.children) if (p !== HERO.mesh && p !== bodyG) p.visible = !HERO.on;
   // the drawing has left the paper: cover it with the paper's own color
@@ -1249,7 +1284,7 @@ function animate(now) {
   if (state === 'scanning' && tracked) { setState(hasTexture ? 'alive' : 'capturing'); if (IS_KIND && kindG && state === 'alive') kindG.visible = true; }
   if (state === 'capturing') {
     if (!tracked) { setState('scanning'); }
-    else { extract(); if (now - stateT > 1300) { hasTexture = true; finalizeCutout(); if (HERO.mat) heroColors(); else HERO.pick = true; setState('alive'); if (IS_KIND) kindShow(); if (NAME_READING) readName(); } }
+    else { extract(); if (now - stateT > 1300 && (!HERO.want || HERO.ready || now - stateT > 5000)) { hasTexture = true; finalizeCutout(); if (HERO.mat) heroColors(); else HERO.pick = true; setState('alive'); if (IS_KIND) kindShow(); if (NAME_READING) readName(); } }
   }
   if (state === 'alive' && !visible) setState('scanning');
 
@@ -1316,6 +1351,7 @@ function animate(now) {
     root.visible = false; shadow && (shadow.visible = false);
   }
 
+  if (now - softT > 90) { softT = now; softG.globalAlpha = 0.35; softG.drawImage(video, 0, 0, 12, 16); softTex.needsUpdate = true; }
   renderer.setRenderTarget(null);
   renderer.clear();
   renderer.render(bgScene, orthoCam);
