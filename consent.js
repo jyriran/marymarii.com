@@ -33,18 +33,32 @@
     d.id = 'mm-consent';
     d.setAttribute('role', 'dialog');
     d.setAttribute('aria-label', 'Ad measurement');
-    d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:50;max-width:560px;margin:0 auto;background:#1C2541;color:#fff;border-radius:18px;padding:16px 18px;font:15px/1.45 system-ui,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.25);display:flex;flex-wrap:wrap;gap:12px;align-items:center';
-    d.innerHTML = '<span style="flex:1 1 280px">Hi! We&#39;re a small family shop. May we use a Meta cookie to see which of our Facebook and Instagram ads brought you here? It helps us spend less on ads. Nothing is ever tracked on the kids&#39; magic camera pages. Thank you for helping us make more pages that bring joy to kids and parents. &#10084;&#65039; <a href="/privacy/" style="color:inherit">Privacy policy</a></span>' +
-      '<span style="display:flex;gap:8px"><button type="button" data-v="no" style="font:inherit;font-weight:700;background:transparent;color:#fff;border:2px solid #fff;border-radius:999px;padding:9px 16px;min-height:44px;cursor:pointer">No thanks</button>' +
-      '<button type="button" data-v="yes" style="font:inherit;font-weight:700;background:#FF5A3C;color:#fff;border:0;border-radius:999px;padding:9px 18px;min-height:44px;cursor:pointer">Yes, that&#39;s fine</button></span>';
+    d.style.cssText = 'position:fixed;left:10px;right:10px;bottom:10px;z-index:50;max-width:560px;margin:0 auto;background:#fff;color:#1C2541;border:1px solid #D9E3F4;border-radius:16px;padding:8px 10px 8px 14px;font:13.5px/1.35 system-ui,sans-serif;box-shadow:0 8px 24px rgba(28,37,65,.18);display:flex;gap:10px;align-items:center';
+    var b = 'font:inherit;font-weight:700;border-radius:999px;padding:8px 13px;min-height:44px;white-space:nowrap;cursor:pointer;background:#fff;color:#1C2541;border:2px solid #1C2541';
+    d.innerHTML = '<span style="flex:1 1 auto;min-width:0">May we use a Meta cookie to measure our ads? <a href="/privacy/" style="color:inherit">Privacy</a></span>' +
+      '<button type="button" data-v="no" style="' + b + '">No</button><button type="button" data-v="yes" style="' + b + '">Yes</button>';
     d.addEventListener('click', function (e) {
       var v = e.target.getAttribute && e.target.getAttribute('data-v'); if (!v) return;
-      set(v); d.remove(); if (v === 'yes') loadPixel();
+      set(v); d.remove(); removeEventListener('resize', place); removeEventListener('scroll', place); if (v === 'yes') loadPixel();
     });
     document.body.appendChild(d);
+    // always sit above the Buy bar or the phone menu, never on top of them
+    function place() {
+      var top = innerHeight;
+      [].forEach.call(document.querySelectorAll('.st-bar,.bar,.tabbar'), function (e) {
+        if (getComputedStyle(e).position !== 'fixed') return;
+        var r = e.getBoundingClientRect(); if (r.height && r.top < innerHeight && r.bottom > innerHeight - 40) top = Math.min(top, r.top - (e.className === 'tabbar' ? 24 : 0));
+      });
+      d.style.bottom = (innerHeight - top + 10) + 'px';
+    }
+    place(); setTimeout(place, 600); addEventListener('resize', place); addEventListener('scroll', place, { passive: true });
   }
 
   window.mmConsent = function () { set(''); bar(); };
-  function start() { var c = get(); if (c === 'yes') loadPixel(); else if (c !== 'no') bar(); }
+  function start() { var c = get(); if (c === 'yes') loadPixel(); else if (c !== 'no') {
+    // first screen stays free: ask once the visitor starts to look around
+    var ask = function () { if (scrollY < 250) return; removeEventListener('scroll', ask); bar(); };
+    addEventListener('scroll', ask, { passive: true }); ask();
+  } }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

@@ -18,8 +18,8 @@
 .st-stage{height:620vh;position:relative}
 .st-sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .st-txt{position:absolute;z-index:6;left:0;right:0;top:18px;padding:0 22px;text-align:center;opacity:0;will-change:opacity,transform;pointer-events:none}
-.st-txt h1,.st-txt b{display:block;font-family:var(--display);font-weight:700;line-height:1.04;margin:0 auto}
-.st-txt h1{font-size:clamp(31px,8.6vw,60px);max-width:13ch}
+.st-txt .st-h,.st-txt b{display:block;font-family:var(--display);font-weight:700;line-height:1.04;margin:0 auto}
+.st-txt .st-h{font-size:clamp(31px,8.6vw,60px);max-width:13ch}
 .st-txt b{font-size:clamp(27px,7.2vw,44px);max-width:15ch}
 .st-txt p,.st-txt span{display:block;margin:10px auto 0;max-width:31ch;color:var(--muted);font-size:17px}
 #t0{opacity:1}
@@ -70,6 +70,7 @@ box-shadow:0 14px 26px -14px rgba(28,37,65,.55);will-change:transform,opacity;tr
 .st-bar div{flex:1;font-size:14px;line-height:1.2}.st-bar strong{display:block;font-size:16px}.st-bar s{opacity:.6;margin-right:4px}
 .st-bar a{background:#FF5A3C!important;color:#fff!important;animation:mmbeat 2.8s ease-in-out 1s infinite;font-weight:700;text-decoration:none;padding:11px 18px;border-radius:999px;white-space:nowrap}
 @media (min-width:861px){.st-bar{display:none}}
+@media (max-width:860px){body:has(.st-bar) .bar{display:none}}
 @media (prefers-reduced-motion:reduce){.st-bar a{animation:none}}
 .st{font-family:var(--body);color:var(--ink);background:#F3F7FF;background-image:radial-gradient(#D9E3F4 2px,transparent 2.4px);background-size:31px 31px}
 .st h1,.st h2,.st b{font-family:var(--display)}</style>
@@ -77,7 +78,7 @@ box-shadow:0 14px 26px -14px rgba(28,37,65,.55);will-change:transform,opacity;tr
   <div class="st-sticky" id="sticky">
     
 
-    <div class="st-txt" id="t0"><h1>Letter practice shouldn't end in tears.</h1><p>No drilling, no worksheet battles. Big letters to trace, dots to join, an animal to color, and a surprise when it's done.</p></div>
+    <div class="st-txt" id="t0"><b class="st-h">Letter practice shouldn't end in tears.</b><p>No drilling, no worksheet battles. Big letters to trace, dots to join, an animal to color, and a surprise when it's done.</p></div>
     <div class="st-txt" id="t1"><b>First, they trace the N.</b><span>Neat handwriting comes later. Big letters and big dots build little hand muscles first.</span></div>
     <div class="st-txt" id="t2"><b>Then they join the dots, 1 to 34.</b><span>Counting and pencil control, one page at a time. Stop whenever it stops being fun.</span></div>
     <div class="st-txt" id="t3"><b>They color it in.</b><span>Their colors, their way.</span></div>

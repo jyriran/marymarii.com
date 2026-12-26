@@ -103,10 +103,9 @@ PRODUCTS = {
     story="story-learning-bundle.html", payhip="fFsvI", etsy="4624719417", price="9.99",
     name="Preschool Learning Bundle: ABC A–Z + Numbers 1–20",
     kicker="46 pages · ages 3–6 · save 33%",
-    hook="Screen time that starts with a pencil.",
-    lead="They trace the letter, join the dots and color the animal first. Only then does your phone come out, to bring their own drawing to life. All 26 letters and numbers 1–20 build pencil control, letters and counting. Save 33% compared with buying the sets separately.",
-    adv=V+"az-ad.mp4", adv_poster=V+"az-ad.jpg",
-    adv_note="Our 16-second film. The table scenes were made with AI; the narwhal coming alive is a real phone recording.",
+    hook="What if their drawing could come alive?",
+    hero_page=S+"abc-n.jpg",
+    lead="They trace, join the dots and color. You scan the page, and their own drawing comes alive. A–Z and 1–20.",
     video=V+"real-scan-narwhal.mp4", poster=V+"real-scan-narwhal.jpg",
     video_note="Real phone, real page, no edits: N is for Narwhal, scanned with the magic camera.",
     grid_title="All 46 pages", grid=[(S+f"abc-{c}.jpg", f"{c.upper()} · {a.replace('_',' ')}") for c, a in zip("abcdefghijklmnopqrstuvwxyz", AM + NZ)]
@@ -293,13 +292,13 @@ PRODUCTS = {
 SALE_END, SALE_END_TXT = "2027-01-10", "10 Jan"
 SALE = {"learning-bundle": 60, "christmas-eve-box": 50, "christmas-bingo": 0}  # everything else 40%
 import datetime as _dt
-from decimal import Decimal as _D, ROUND_HALF_UP as _UP
+from decimal import Decimal as _D, ROUND_HALF_UP as _UP, ROUND_HALF_DOWN as _DOWN
 if _dt.date.today().isoformat() <= SALE_END:
     for _k, _p in PRODUCTS.items():
         _pct = SALE.get(_k, 40)
         if _pct:
             _p["was"], _p["sale_pct"] = _p["price"], _pct
-            _p["price"] = str((_D(_p["price"]) * (100 - _pct) / 100).quantize(_D("0.01"), rounding=_UP))
+            _p["price"] = str((_D(_p["price"]) * (100 - _pct) / 100).quantize(_D("0.01"), rounding=_DOWN))   # Payhip rounds down: 5.99 at 50% is 2.99
 def price_html(p):
     return f'<s>€{p["was"]}</s> €{p["price"]}' if p.get("was") else f'€{p["price"]}'
 def sale_note(p):
@@ -473,13 +472,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .hero .media{order:-1}.show{min-height:0;padding:0 10px 4px}.note{display:none}
 .lead{font-size:18px;margin-top:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .buy{margin-top:20px;gap:16px}.hero h1{font-size:44px}
-main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{order:3}section.free{order:4}.faq{order:5}.final{order:6}.sec-grid{padding-top:40px}
+main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{order:3}section.free{order:4}main>.st,.faq{order:5}.final{order:6}.sec-grid{padding-top:40px}
 .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(28,37,65,.07);padding:8px 16px calc(8px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:12px}
 .bar span{display:flex;flex-direction:column;min-width:0;line-height:1.25}.bar b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar small{font-size:13px;color:var(--muted)}.bar .btn{white-space:nowrap;flex-shrink:0;padding:9px 18px 6px;font-size:16px}
 .grid{grid-template-columns:repeat(2,1fr);gap:14px}
 .hero .media{order:-1}.show .pg{width:40%;height:auto}.phone{width:54%;margin-left:-48px}
 .quick+.lead{display:none}}
 @media (max-width:370px){.nav nav a[href$="#how"]{display:none}}
+.grid.short figure:nth-child(n+13){display:none}.gmore{text-align:center;margin:26px 0 0}.btn.ghost{background:#fff;color:var(--ink)!important;border:2px solid var(--ink);padding:12px 26px;cursor:pointer}
 .local{font-size:15px;color:var(--ink);font-weight:700;margin:14px 0 0}
 .quick{font-size:19px;font-weight:700;margin:16px 0 0;line-height:1.45}
 """
@@ -498,6 +498,7 @@ def page(slug, p):
     gcol, gtext, gtint = "#FF5A3C", "#C2381F", "#FFFFFF"  # product pages use the brand palette, like the home page
     grid = "".join(f'<figure><img src="{src}" alt="{e(n)} page" loading="lazy" width="300" height="424"><figcaption>{e(n)}</figcaption></figure>' for src, n in p["grid"])
     heropg = p.get("hero_page") or p["grid"][min(2, len(p["grid"]) - 1)][0]
+    more_btn = (f'<p class="gmore"><button type="button" class="btn ghost" onclick="document.getElementById(\'pgrid\').classList.remove(\'short\');this.parentNode.remove()">Show all {len(p["grid"])} pages</button></p>' if len(p["grid"]) > 16 else "")
     inc = "".join(f"<li>{e(x)}</li>" for x in p["included"])
     buy_btn = f'<a class="btn payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy for {price_html(p)}</a>'
     etsy = ""  # Etsy link removed from our pages (15 Dec): an Etsy shop with few sales/reviews may put buyers off
@@ -556,7 +557,6 @@ def page(slug, p):
   <nav><a href="../../#how">How it works</a><a href="../../#free">Free page</a><a class="shop" href="../">Shop</a></nav>
 </div></header>
 <main>
-  {story}
   <div class="wrap hero">
     <div>
       <a class="grp" href="../#{gid}">{glabel}</a>
@@ -585,7 +585,8 @@ def page(slug, p):
   <section class="sec-grid" id="inside"><div class="wrap">
     <h2>{e(p['grid_title'])}</h2>
     <p class="meta">A look at {len(p["grid"])} of the pages. <a href="#free-taster">Or try 2 free pages first.</a></p>
-    <div class="grid">{grid}</div>
+    <div class="grid{" short" if len(p["grid"]) > 16 else ""}" id="pgrid">{grid}</div>
+    {more_btn}
   </div></section>
 
   <div class="wrap after"><div class="two">
@@ -612,6 +613,7 @@ def page(slug, p):
     </div>
   </div></section>
 
+  {story}
   <section class="faq"><div class="wrap">
     <h2>Questions</h2>
     <div style="margin-top:28px">
@@ -673,18 +675,25 @@ fetch(URL,{{method:'POST',body:fd}}).then(function(r){{return r.json().catch(fun
 
 def overview():
     e = html.escape
-    groups = [("holidays", "Holidays & gifts", "Make the big days a little more magic, with almost no prep.", ["christmas-eve-box", "christmas", "christmas-bingo"]),
+    groups = [("school", "Ready for school", "Pencil control, letters and counting, on pages they want to finish.", ["learning-bundle"]),
+              ("busy", "Busy & screen-light", "For snow days and long afternoons: paper first, then 30 seconds of magic.", ["winter-animals", "move"]),
               ("feelings", "Big feelings & calm down", "Help your child name a feeling and calm down, together with an animal friend.", ["feelings"]),
               ("kindness", "Kindness & friends", "Teach kindness without lectures: one kind idea per page, and the friends act it out.", ["kindness"]),
-              ("school", "Ready for school", "Pencil control, letters and counting, on pages they want to finish.", ["learning-bundle", "abc-a-m", "abc-n-z", "123"]),
-              ("busy", "Busy & screen-light", "For rainy days, snow days and long afternoons: paper first, then 30 seconds of magic.", ["winter-animals", "move"])]
+              ("sets", "Letters and numbers, one set at a time", "The same pages as in the Learning Bundle, if you only need one part.", ["abc-a-m", "abc-n-z", "123"]),
+              ("holidays", "Christmas", "Ready early for next December.", ["christmas-eve-box", "christmas", "christmas-bingo"])]
+    benefit = {"learning-bundle": "The whole alphabet and numbers 1–20 in one download.", "winter-animals": "Penguins, seals and polar bears for days indoors.",
+               "move": "Color the animal, then hop, stomp and stretch with it.", "feelings": "Find words for big feelings, then breathe together.",
+               "kindness": "Sharing, taking turns and saying sorry, one page at a time.", "abc-a-m": "Alligator to Mouse, with stroke order.",
+               "abc-n-z": "Narwhal to Zebra, with stroke order.", "123": "Trace the number, count along, then watch the animal hop.",
+               "christmas-eve-box": "A treasure hunt, bingo and pages that come alive.", "christmas": "15 Christmas pages, from easy to tricky.",
+               "christmas-bingo": "Picture bingo with a magic caller."}
     cards = ""
     for gid, gt, gl, slugs in groups:
         cards += f'<section class="grp" id="{gid}"><h2>{e(gt)}</h2><p class="glead">{e(gl)}</p><div class="pgrid">'
         for s in slugs:
             p = PRODUCTS[s]
             img = f"../img/shop/card-{s}.jpg"
-            cards += f'''<article class="pc"><div class="sh-top"><h3><a href="{s}/">{e(p.get("short", p["name"]))}</a></h3><p>MaryMarii wants to share something with you</p></div>
+            cards += f'''<article class="pc"><div class="sh-top"><h3><a href="{s}/">{e(p.get("short", p["name"]))}</a></h3><p>{e(benefit[s])}</p></div>
 <a href="{s}/" class="pimg"><img src="{img}" alt="" loading="lazy" width="480" height="480"></a>
 <p class="pk">{e(p["kicker"])} · instant download</p>
 <div class="sh-btns"><a href="{s}/">Peek inside</a><a class="buy payhip-buy-button" data-theme="none" data-product="{p["payhip"]}" href="https://payhip.com/b/{p["payhip"]}">Buy · {price_html(p)}</a></div></article>'''
@@ -716,7 +725,7 @@ def overview():
 <nav><a href="../#how">How it works</a><a href="../#free">Free page</a></nav></div></header>
 <main class="wrap"><div style="text-align:center;padding:40px 0 0"><h1>Printable pages that come alive</h1>
 <p class="lead" style="margin:12px auto 0;max-width:640px">Paper first, then 30 seconds of magic. Your child draws, traces and colors; then a quick scan makes their drawing move. Instant download · no app · no account · print as often as you like.</p>
-<nav class="jump"><a href="#holidays">🎄 Holidays & gifts</a><a href="#feelings">💛 Big feelings</a><a href="#kindness">🤝 Kindness</a><a href="#school">✏️ Ready for school</a><a href="#busy">❄️ Busy & screen-light</a></nav></div>
+<nav class="jump"><a href="#school">✏️ Ready for school</a><a href="#busy">❄️ Busy & screen-light</a><a href="#feelings">💛 Big feelings</a><a href="#kindness">🤝 Kindness</a><a href="#holidays">🎄 Christmas</a></nav></div>
 {cards}<div style="height:60px"></div></main>
 <footer><div class="wrap"><span>© 2026 MaryMariiArt · Blissena OÜ, Estonia</span><span>Checkout and file delivery are provided by Payhip (payments by Stripe or PayPal).</span><span class="legal"><a href="../privacy/">Privacy policy</a> · <a href="../terms/">Terms of sale</a> · <a href="../contact/">Contact</a></span></div></footer>
 <script src="https://payhip.com/payhip.js" async></script>

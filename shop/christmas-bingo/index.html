@@ -111,13 +111,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .hero .media{order:-1}.show{min-height:0;padding:0 10px 4px}.note{display:none}
 .lead{font-size:18px;margin-top:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .buy{margin-top:20px;gap:16px}.hero h1{font-size:44px}
-main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{order:3}section.free{order:4}.faq{order:5}.final{order:6}.sec-grid{padding-top:40px}
+main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{order:3}section.free{order:4}main>.st,.faq{order:5}.final{order:6}.sec-grid{padding-top:40px}
 .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(28,37,65,.07);padding:8px 16px calc(8px + env(safe-area-inset-bottom));align-items:center;justify-content:space-between;gap:12px}
 .bar span{display:flex;flex-direction:column;min-width:0;line-height:1.25}.bar b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar small{font-size:13px;color:var(--muted)}.bar .btn{white-space:nowrap;flex-shrink:0;padding:9px 18px 6px;font-size:16px}
 .grid{grid-template-columns:repeat(2,1fr);gap:14px}
 .hero .media{order:-1}.show .pg{width:40%;height:auto}.phone{width:54%;margin-left:-48px}
 .quick+.lead{display:none}}
 @media (max-width:370px){.nav nav a[href$="#how"]{display:none}}
+.grid.short figure:nth-child(n+13){display:none}.gmore{text-align:center;margin:26px 0 0}.btn.ghost{background:#fff;color:var(--ink)!important;border:2px solid var(--ink);padding:12px 26px;cursor:pointer}
 .local{font-size:15px;color:var(--ink);font-weight:700;margin:14px 0 0}
 .quick{font-size:19px;font-weight:700;margin:16px 0 0;line-height:1.45}
 
@@ -130,7 +131,6 @@ main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{or
   <nav><a href="../../#how">How it works</a><a href="../../#free">Free page</a><a class="shop" href="../">Shop</a></nav>
 </div></header>
 <main>
-  
   <div class="wrap hero">
     <div>
       <a class="grp" href="../#holidays">Holidays &amp; gifts</a>
@@ -159,7 +159,8 @@ main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{or
   <section class="sec-grid" id="inside"><div class="wrap">
     <h2>What&#x27;s inside</h2>
     <p class="meta">A look at 8 of the pages. <a href="#free-taster">Or try 2 free pages first.</a></p>
-    <div class="grid"><figure><img src="../../img/shop/eb-p8.jpg" alt="How to play page" loading="lazy" width="300" height="424"><figcaption>How to play</figcaption></figure><figure><img src="../../img/shop/eb-p9.jpg" alt="Card 1 page" loading="lazy" width="300" height="424"><figcaption>Card 1</figcaption></figure><figure><img src="../../img/shop/eb-p10.jpg" alt="Card 2 page" loading="lazy" width="300" height="424"><figcaption>Card 2</figcaption></figure><figure><img src="../../img/shop/eb-p11.jpg" alt="Card 3 page" loading="lazy" width="300" height="424"><figcaption>Card 3</figcaption></figure><figure><img src="../../img/shop/eb-p21.jpg" alt="Black-and-white card page" loading="lazy" width="300" height="424"><figcaption>Black-and-white card</figcaption></figure><figure><img src="../../img/shop/eb-p33.jpg" alt="Calling cards page" loading="lazy" width="300" height="424"><figcaption>Calling cards</figcaption></figure><figure><img src="../../img/shop/eb-p34.jpg" alt="B&amp;W calling cards page" loading="lazy" width="300" height="424"><figcaption>B&amp;W calling cards</figcaption></figure><figure><img src="../../img/shop/eb-p35.jpg" alt="Star markers page" loading="lazy" width="300" height="424"><figcaption>Star markers</figcaption></figure></div>
+    <div class="grid" id="pgrid"><figure><img src="../../img/shop/eb-p8.jpg" alt="How to play page" loading="lazy" width="300" height="424"><figcaption>How to play</figcaption></figure><figure><img src="../../img/shop/eb-p9.jpg" alt="Card 1 page" loading="lazy" width="300" height="424"><figcaption>Card 1</figcaption></figure><figure><img src="../../img/shop/eb-p10.jpg" alt="Card 2 page" loading="lazy" width="300" height="424"><figcaption>Card 2</figcaption></figure><figure><img src="../../img/shop/eb-p11.jpg" alt="Card 3 page" loading="lazy" width="300" height="424"><figcaption>Card 3</figcaption></figure><figure><img src="../../img/shop/eb-p21.jpg" alt="Black-and-white card page" loading="lazy" width="300" height="424"><figcaption>Black-and-white card</figcaption></figure><figure><img src="../../img/shop/eb-p33.jpg" alt="Calling cards page" loading="lazy" width="300" height="424"><figcaption>Calling cards</figcaption></figure><figure><img src="../../img/shop/eb-p34.jpg" alt="B&amp;W calling cards page" loading="lazy" width="300" height="424"><figcaption>B&amp;W calling cards</figcaption></figure><figure><img src="../../img/shop/eb-p35.jpg" alt="Star markers page" loading="lazy" width="300" height="424"><figcaption>Star markers</figcaption></figure></div>
+    
   </div></section>
 
   <div class="wrap after"><div class="two">
@@ -186,6 +187,7 @@ main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{or
     </div>
   </div></section>
 
+  
   <section class="faq"><div class="wrap">
     <h2>Questions</h2>
     <div style="margin-top:28px">
