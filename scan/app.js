@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import './lib/mindar-image.prod.js';
+import { Follower, inv3, mul3, ap, fit } from './follow.js?v=2';
 /* Camera field of view (vertical, degrees). MindAR assumes 45, but phone main cameras see about 64 degrees along
    the long side of the picture and about 50 along the short side. ?fov= overrides it for testing. */
 const FOV_OVERRIDE = Number(new URLSearchParams(location.search).get('fov')) || 0;
@@ -23,6 +24,10 @@ Object.assign(NAMES, {'m-bunny': 'Hopping Bunny', 'm-frog': 'Jumping Frog', 'm-f
 const sheetKey = NAMES[params.get('s')] ? params.get('s') : 'penguin';
 const paperSize = params.get('size') === 'letter' ? 'letter' : 'a4';
 const IS_ABC = sheetKey.startsWith('abc-');
+/* sea animals get rising bubbles instead of sparkles */
+const SEA = new Set(['abc-f', 'abc-j', 'abc-n', 'abc-o', 'abc-w', 'abc-x', 'n3', 'n14', 'n15', 'w-beluga', 'w-orca', 'w-narwhal', 'w-seal', 'w-walrus']).has(sheetKey);
+/* ABC pages: the animal writes its letter in the air, then "N is for Narwhal!" and confetti */
+const LETTER = IS_ABC ? sheetKey.slice(4).toUpperCase() : null;
 const IS_123 = /^n\d+$/.test(sheetKey);
 const IS_FEEL = sheetKey.startsWith('feel-');
 const IS_WINTER = sheetKey.startsWith('w-');
@@ -56,11 +61,21 @@ const arScene = new THREE.Scene(), arCam = new THREE.Camera();
 const overlayScene = new THREE.Scene();
 const crop = new THREE.Vector2(1, 1);
 
+const softCv = document.createElement('canvas'); softCv.width = 12; softCv.height = 16;   // a tiny copy of the picture = its blur
+const softG = softCv.getContext('2d'), softTex = new THREE.CanvasTexture(softCv); softTex.minFilter = THREE.LinearFilter; softTex.generateMipmaps = false;
+let softT = 0;
 const bgMat = new THREE.ShaderMaterial({
-  uniforms: { uVideo: { value: null }, uScale: { value: crop } },
+  uniforms: { uSoft: { value: softTex }, uVideo: { value: null }, uScale: { value: crop } },
   vertexShader: `varying vec2 vUv; uniform vec2 uScale;
     void main(){ vUv = (position.xy / uScale) * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.999, 1.0); }`,
-  fragmentShader: `varying vec2 vUv; uniform sampler2D uVideo; void main(){ gl_FragColor = texture2D(uVideo, vUv); }`,
+  // the whole camera picture is shown; a soft blur of it fills the rest of a tall screen
+  fragmentShader: `varying vec2 vUv; uniform sampler2D uVideo; uniform sampler2D uSoft; uniform vec2 uScale;
+    void main(){
+      if (vUv.x >= 0.0 && vUv.x <= 1.0 && vUv.y >= 0.0 && vUv.y <= 1.0) { gl_FragColor = texture2D(uVideo, vUv); return; }
+      vec2 q = (vUv - 0.5) * min(uScale.x, uScale.y) + 0.5; vec3 c = vec3(0.0);
+      for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) c += texture2D(uSoft, clamp(q + (vec2(float(i), float(j)) - 1.5) * vec2(0.05, 0.04), 0.03, 0.97)).rgb;
+      gl_FragColor = vec4(c / 16.0 * 0.62, 1.0);
+    }`,
   depthTest: false, depthWrite: false,
 });
 const bgQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat);
@@ -76,6 +91,69 @@ const anchor = new THREE.Group();
 anchor.matrixAutoUpdate = false;
 anchor.visible = false;
 arScene.add(anchor);
+
+/* ---------- keeps hold of the page once it was found (follow.js) ---------- */
+const FOL = { f: null, M: new THREE.Matrix4(), raw: new THREE.Matrix4(), mind: false, asked: null, askedH: null, speed: 99, seen: 0, t: -1, off: 0 };
+const NO_FOLLOW = new URLSearchParams(location.search).get('follow') === '0';
+const pageBox = () => { const y = mh / mw / 2; return [-0.47, -y + 0.03, 0.47, y - 0.03]; };
+function poseToH(M) {                                             // page -> small picture
+  const e = M.elements, p = P.elements, w = FOL.f.w, h = FOL.f.h;
+  const col = i => [p[0] * e[i] + p[8] * e[i + 2], p[5] * e[i + 1] + p[9] * e[i + 2], -e[i + 2]], a = col(0), b = col(4), c = col(12);
+  const N = [w / 2, 0, w / 2 - 0.5, 0, -h / 2, h / 2 - 0.5, 0, 0, 1], H = mul3(N, [a[0], b[0], c[0], a[1], b[1], c[1], a[2], b[2], c[2]]);
+  return H.map(v => v / H[8]);
+}
+function hToPose(H, out) {
+  const p = P.elements, w = FOL.f.w, h = FOL.f.h, D = mul3([2 / w, 0, 1 / w - 1, 0, -2 / h, 1 - 1 / h, 0, 0, 1], H);
+  const G = mul3(inv3([p[0], 0, p[8], 0, p[5], p[9], 0, 0, -1]), D), v = i => new THREE.Vector3(G[i], G[3 + i], G[6 + i]);
+  let a = v(0), b = v(1), c = v(2); const k = (c.z > 0 ? -1 : 1) * 2 / (a.length() + b.length());
+  a.multiplyScalar(k); b.multiplyScalar(k); c.multiplyScalar(k * mw);
+  const m = a.clone().add(b).normalize(), d = a.clone().sub(b); d.addScaledVector(m, -d.dot(m)).normalize();   // square corners again
+  a.copy(m).add(d).multiplyScalar(Math.SQRT1_2); b.copy(m).sub(d).multiplyScalar(Math.SQRT1_2);
+  const n = a.clone().cross(b);
+  out.makeBasis(a.multiplyScalar(mw), b.multiplyScalar(mw), n.multiplyScalar(mw)).setPosition(c);
+}
+function follow(now) {
+  if (NO_FOLLOW || !video.videoWidth || video.currentTime === FOL.t || state === 'start') return;
+  FOL.t = video.currentTime;
+  if (!FOL.f || FOL.vw !== video.videoWidth) { FOL.f = new Follower(video.videoWidth, video.videoHeight); FOL.vw = video.videoWidth; }
+  const F = FOL.f; F.load(video);
+  if (F.key) F.step();
+  // once the follower holds on well, the heavy page finder rests: the phone stays quick and cool
+  if (F.ok) { FOL.good = (FOL.good || 0) + 1; if (!FOL.rest && FOL.good > 75 && state === 'alive') { FOL.rest = true; controller.stopProcessVideo(); } }
+  else { FOL.good = 0; if (FOL.rest && F.miss > 4) { FOL.rest = false; FOL.mind = false; controller.processVideo(video); } }
+  if (F.ok) { hToPose(F.H, anchorM); tracked = true; lastSeen = now; }
+  else if (!FOL.mind) tracked = false;
+}
+
+/* the page finder looks at one picture and answers some pictures later. Its answer is matched with the picture it looked at,
+   so the follower can start while the phone is moving, also on slower phones */
+function hookFinder() {
+  const L = controller.inputLoader, load = L.loadInput.bind(L);
+  L.loadInput = src => {
+    const F = FOL.f; FOL.asked = null;
+    if (F && !NO_FOLLOW && src === video) { if (!F.ok) { F.snap(video); FOL.asked = 'snap'; } else { FOL.asked = 'H'; FOL.askedH = F.H.slice(); FOL.speed = F.prev ? F.corners(F.H).reduce((s, q, i) => s + Math.hypot(q[0] - F.corners(F.prev)[i][0], q[1] - F.corners(F.prev)[i][1]), 0) / 4 : 99; } }
+    return load(src);
+  };
+}
+function finderSays() {
+  const F = FOL.f, st = controller.trackingStates && controller.trackingStates[0];
+  if (!F || NO_FOLLOW || !FOL.asked || !st || !st.isTracking || !st.currentModelViewTransform) return;
+  let m = controller._glModelViewMatrix(st.currentModelViewTransform, 0);
+  if (video.width === controller.inputHeight && video.height === controller.inputWidth) m = controller.getRotatedZ90Matrix(m);
+  const H = poseToH(FOL.raw.fromArray(m).multiply(postMatrix)); F.page = pageBox(); if (!F.sane(H)) return;
+  const c = F.corners(H);
+  if (FOL.asked === 'snap') { if (!F.ok) { F.clear(); F.setKeyAside(H, pageBox()); FOL.off = 0; FOL.seen = 1; } return; }
+  if (!F.ok || !F.keys.length) return;
+  const now4 = F.corners(FOL.askedH), e = c.reduce((s, q, i) => s + Math.hypot(q[0] - now4[i][0], q[1] - now4[i][1]), 0) / 4;
+  FOL.off = e > F.w * 0.05 && FOL.speed < 12 ? FOL.off + 1 : 0;
+  if (FOL.off > (FOL.seen < 6 ? 2 : 8)) { F.clear(); FOL.off = 0; return; }                          // they clearly disagree: start again
+  if (e < F.w * 0.05 && FOL.speed < 2.5) {                                                          // gently agree on the exact place
+    const k = Math.max(0.06, 1 / (++FOL.seen)), S = F.S, nx = q => [q[0] / S, q[1] / S], b = pageBox(), pg = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]];
+    const G = fit(pg, now4.map((q, i) => nx([q[0] + (c[i][0] - q[0]) * k, q[1] + (c[i][1] - q[1]) * k])), null, true); if (!G) return;
+    const D = mul3(inv3(FOL.askedH), mul3([S, 0, 0, 0, S, 0, 0, 0, 1], G)), on = M => { const z = mul3(M, D); return z.map(v => v / z[8]); };
+    for (const q of F.keys) q.H = on(q.H); F.H = on(F.H); if (F.prev) F.prev = on(F.prev);
+  }
+}
 
 /* target px -> anchor-local (MindAR: width = 1 unit, origin at page centre, y up) */
 const scaleT = () => mw / data.target.width;
@@ -141,6 +219,34 @@ function partGeometry(polys, origin) {
     uv.setXY(i, u.x, u.y);
   }
   g.translate(-origin.x, -origin.y, 0);
+  return g;
+}
+/* a fine grid over the body so it can bend softly (the mask cuts the exact outline) */
+function gridGeometry(polys, origin) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const poly of polys) for (const [x, y] of poly) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
+  const pad = 6; x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+  const nx = 56, ny = Math.max(8, Math.round(nx * (y1 - y0) / (x1 - x0)));
+  const inside = (x, y) => polys.some(poly => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; });
+  const pos = [], uv = [], idx = [], k = scaleT();
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const tx = x0 + (x1 - x0) * i / nx, ty = y0 + (y1 - y0) * j / ny, L = toLocal(tx, ty), u = regionUV(tx, ty);
+    pos.push(L.x - origin.x, L.y - origin.y, 0); uv.push(u.x, u.y);
+  }
+  const cw = (x1 - x0) / nx, ch = (y1 - y0) / ny;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const cx = x0 + (i + 0.5) * cw, cy = y0 + (j + 0.5) * ch;
+    // keep cells on or near the outline (a little margin: the mask trims the exact edge)
+    let keep = false;
+    for (const [dx, dy] of [[0, 0], [-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1.5], [0, 1.5], [-1.5, 0], [1.5, 0]]) if (inside(cx + dx * cw, cy + dy * ch)) { keep = true; break; }
+    if (!keep) continue;
+    const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1;
+    idx.push(a, c, b, b, c, d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  g.userData.rest = Float32Array.from(pos);
   return g;
 }
 /* cut-out: keep the child's coloring, drop the printed dots, numbers and white paper around the edge.
@@ -265,8 +371,9 @@ function cutMat(side) {
     vertexShader: CUT_VS, fragmentShader: CUT_FS, transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
   });
 }
-function partMesh(polys, origin, order) {
-  const geo = partGeometry(polys, origin), grp = new THREE.Group();
+function partMesh(polys, origin, order, geoIn) {
+  const geo = geoIn || partGeometry(polys, origin), grp = new THREE.Group();
+  geo.computeBoundingSphere(); geo.boundingSphere.radius *= 3;
   const side = cutMat(true);
   for (let i = LAYERS; i >= 1; i--) {             // stacked copies behind = a thick, chunky cut-out
     const l = new THREE.Mesh(geo, side); l.position.z = -DEPTH * i / LAYERS; l.renderOrder = 3; grp.add(l);
@@ -308,10 +415,41 @@ function buildCharacter() {
     transparent: true, depthTest: false, depthWrite: false,
   });
   // grow the patch a little around each outline so hand shake never lets the printed drawing peek out
-  const grow = poly => { const cx = poly.reduce((a, p) => a + p[0], 0) / poly.length, cy = poly.reduce((a, p) => a + p[1], 0) / poly.length;
-    return poly.map(([x, y]) => { const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1, k = (d + 14) / d; return [cx + dx * k, cy + dy * k]; }); };
-  const pg = new THREE.ShapeGeometry(sil.map(poly => new THREE.Shape(grow(poly).map(([x, y]) => toLocal(x, y)))));
+  const grow = (poly, px) => { const cx = poly.reduce((a, p) => a + p[0], 0) / poly.length, cy = poly.reduce((a, p) => a + p[1], 0) / poly.length;
+    return poly.map(([x, y]) => { const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1, k = (d + px) / d; return [cx + dx * k, cy + dy * k]; }); };
+  const pg = new THREE.ShapeGeometry(sil.map(poly => new THREE.Shape(grow(poly, 14).map(([x, y]) => toLocal(x, y)))));
   patch = new THREE.Mesh(pg, patchMat);
+  if (HERO.want) {                                     // premium pages: the whole drawing, dots and numbers leave the paper
+    // the paper color is read per grid point, right outside the four edges of the patch, so it meets the real paper without a visible border
+    patchMat.uniforms.uBox = { value: new THREE.Vector4() };
+    patchMat.vertexShader = `varying vec2 vQ; varying vec3 vC; uniform sampler2D uVideo; uniform mat4 uMVP; uniform vec2 uPaper[4]; uniform vec4 uBox;
+      vec3 cam(vec2 p){ vec4 c = uMVP * vec4(p, 0.0, 1.0); return texture2D(uVideo, clamp(c.xy / c.w * 0.5 + 0.5, 0.002, 0.998)).rgb; }
+      vec3 hiOf(vec3 a, vec3 b){ return dot(b, vec3(1.0)) > dot(a, vec3(1.0)) ? b : a; }
+      vec3 pap(vec2 p){ vec2 d = sign((uPaper[0] + uPaper[3]) * 0.5 - p) * 0.016; vec3 c = cam(p);
+        c = hiOf(c, cam(p + vec2(d.x, 0.0))); c = hiOf(c, cam(p + vec2(0.0, d.y))); c = hiOf(c, cam(p + vec2(2.0 * d.x, 0.0)));
+        c = hiOf(c, cam(p + vec2(0.0, 2.0 * d.y))); return hiOf(c, cam(p + 1.4 * d)); }
+      vec4 edge(vec2 p, vec2 along, vec2 outw, vec3 base, float dist){     // color just outside one edge; ink and crayon don't count as paper
+        vec3 sum = vec3(0.0); float w = 0.0;
+        for (int i = -3; i <= 3; i++) for (int j = 0; j < 2; j++) {
+          vec3 c = cam(p + along * float(i) * 0.006 + outw * (0.002 + 0.004 * float(j)));
+          float r = dot(c, vec3(1.0)) / max(0.01, dot(base, vec3(1.0))), k = smoothstep(0.72, 0.84, r) * (1.0 - smoothstep(1.25, 1.4, r)) + 0.001;
+          vec3 n = c / max(0.01, dot(c, vec3(1.0))) - base / max(0.01, dot(base, vec3(1.0))); k *= 1.0 - smoothstep(0.03, 0.07, length(n)) * 0.999;
+          sum += mix(base, c, step(0.01, k)) * k; w += k; }
+        return vec4(sum / w, min(1.0, w / 5.0) / pow(dist + 0.004, 1.6)); }
+      void main(){
+        vQ = uv; vec2 p = position.xy;
+        vec3 k0 = pap(uPaper[0]), k1 = pap(uPaper[1]), k2 = pap(uPaper[2]), k3 = pap(uPaper[3]), kt = hiOf(hiOf(k0, k1), hiOf(k2, k3));
+        k0 = max(k0, kt * 0.7); k1 = max(k1, kt * 0.7); k2 = max(k2, kt * 0.7); k3 = max(k3, kt * 0.7);
+        vec3 base = mix(mix(k0, k1, uv.x), mix(k2, k3, uv.x), 1.0 - uv.y);
+        vec2 X = vec2(1.0, 0.0), Y = vec2(0.0, 1.0);
+        vec4 l = edge(vec2(uBox.x, p.y), Y, -X, base, p.x - uBox.x), r = edge(vec2(uBox.z, p.y), Y, X, base, uBox.z - p.x),
+             t = edge(vec2(p.x, uBox.w), X, Y, base, uBox.w - p.y), b = edge(vec2(p.x, uBox.y), X, -Y, base, p.y - uBox.y);
+        vC = (l.rgb * l.a + r.rgb * r.a + t.rgb * t.a + b.rgb * b.a + base * 2.0) / (l.a + r.a + t.a + b.a + 2.0);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+    patchMat.fragmentShader = `varying vec2 vQ; varying vec3 vC; uniform float uOpacity;
+      void main(){ vec2 e = min(vQ, 1.0 - vQ); gl_FragColor = vec4(vC, uOpacity * smoothstep(0.0, 0.014, min(e.x, e.y))); }`;
+    coverBox(data.region);
+  }
   patch.position.z = 0.0005; patch.renderOrder = 1;
   patch.visible = false;   // the printed drawing stays on the paper; a thick copy pops out of it
   anchor.add(patch);
@@ -323,7 +461,14 @@ function buildCharacter() {
 
 
   buildMask();
-  bodyG.add(partMesh(data.body, BP, 6));
+  if (data.motion !== 'swing') {
+    softGeo = gridGeometry(data.body, BP);
+    const r = softGeo.userData.rest; let ymin = 1e9, ymax = -1e9, xmin = 1e9, xmax = -1e9;
+    for (let i = 0; i < r.length; i += 3) { xmin = Math.min(xmin, r[i]); xmax = Math.max(xmax, r[i]); ymin = Math.min(ymin, r[i + 1]); ymax = Math.max(ymax, r[i + 1]); }
+    SOFT.ymin = ymin; SOFT.H = ymax - ymin; SOFT.xc = (xmin + xmax) / 2; SOFT.W = xmax - xmin;
+    SOFT.swim = SEA || SOFT.W > SOFT.H * 1.45;            // long animals swim with a wave instead of bending upright
+    bodyG.add(partMesh(data.body, BP, 6, softGeo));
+  } else bodyG.add(partMesh(data.body, BP, 6));
   for (const p of data.parts) {
     const o = toLocal(...p.pivot), parentOrigin = p.parent === 'root' ? B : BP;
     const piv = new THREE.Group(); piv.position.set(o.x - parentOrigin.x, o.y - parentOrigin.y, 0); piv.userData = { base: piv.position.clone(), motion: p.motion };
@@ -359,10 +504,142 @@ function buildCharacter() {
   const sx = sc.getContext('2d'); const grd = sx.createRadialGradient(16, 16, 0, 16, 16, 16);
   grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(.5, 'rgba(255,255,255,.8)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
   sx.fillStyle = grd; sx.fillRect(0, 0, 32, 32);
-  snow = new THREE.Points(sg, new THREE.PointsMaterial({ size: IS_ABC || IS_123 ? 0.028 : 0.034, color: IS_ABC ? 0xffd34d : IS_123 ? 0xff9ec4 : 0x9fd3ff, map: new THREE.CanvasTexture(sc), transparent: true, depthTest: false, depthWrite: false, opacity: 0 }));
+  snow = new THREE.Points(sg, new THREE.PointsMaterial({ size: SEA ? 0.04 : IS_ABC || IS_123 ? 0.028 : 0.034, color: SEA ? 0xcdeeff : IS_ABC ? 0xffd34d : IS_123 ? 0xff9ec4 : 0x9fd3ff, map: new THREE.CanvasTexture(sc), transparent: true, depthTest: false, depthWrite: false, opacity: 0 }));
   snow.userData.seed = seed; snow.renderOrder = 10; snow.frustumCulled = false;
   root.add(snow);
   root.visible = false; shadow.visible = false;
+  if (IS_ABC) buildLetterFX();
+}
+
+
+/* ---------- ABC letter show: a glowing letter is written in the air, its name pops up, confetti ---------- */
+const LFX = { built: false, t: -1, burst: false, shows: 0 };
+function glowTex(r, g, b, star = true) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+  const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, `rgba(${r},${g},${b},.95)`); gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  if (star) { x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 2; x.beginPath(); x.moveTo(32, 4); x.lineTo(32, 60); x.moveTo(4, 32); x.lineTo(60, 32); x.stroke(); }   // a little star
+  return new THREE.CanvasTexture(c);
+}
+function buildLetterFX() {
+  const [x0, y0, x1, y1] = data.region;
+  const H = 0.24;                                                   // letter height in page widths
+  // float the letter up beside the animal, over the page's own big letter (left of the animal)
+  const side = toLocal(x0, (y0 + y1) / 2);
+  LFX.center = new THREE.Vector3(Math.max(side.x - B.x - H * 0.62, -0.5 - B.x + H * 0.55), side.y - B.y + 0.02, 0.03);
+  LFX.H = H;
+  // letter texture: drawn once the font is ready
+  const c = document.createElement('canvas'); c.width = c.height = 256; LFX.canvas = c;
+  const tex = new THREE.CanvasTexture(c);
+  LFX.mat = new THREE.ShaderMaterial({
+    uniforms: { uMap: { value: tex }, uRev: { value: 0 }, uFade: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec2 vUv; uniform sampler2D uMap; uniform float uRev; uniform float uFade;
+      void main(){ vec4 c = texture2D(uMap, vUv); float s = vUv.x * 0.55 + (1.0 - vUv.y) * 0.45;
+        float a = c.a * (1.0 - smoothstep(uRev - 0.025, uRev, s)) * uFade; gl_FragColor = vec4(c.rgb, a); }`,
+    transparent: true, depthTest: false, depthWrite: false,
+  });
+  LFX.mesh = new THREE.Mesh(new THREE.PlaneGeometry(H, H), LFX.mat);
+  LFX.mesh.position.copy(LFX.center); LFX.mesh.renderOrder = 13; LFX.mesh.visible = false; root.add(LFX.mesh);
+  // the sparkle that "writes" the letter, and its trail
+  LFX.head = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(255, 214, 90), transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending }));
+  LFX.head.renderOrder = 15; LFX.head.visible = false; root.add(LFX.head);
+  const TN = 70, tpos = new Float32Array(TN * 3); LFX.trail = [];
+  for (let i = 0; i < TN; i++) LFX.trail.push({ x: 0, y: 0, vx: 0, vy: 0, life: 0 });
+  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(tpos, 3));
+  LFX.trailPts = new THREE.Points(tg, new THREE.PointsMaterial({ size: 0.022, map: glowTex(255, 200, 80), transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.9 }));
+  LFX.trailPts.renderOrder = 14; LFX.trailPts.frustumCulled = false; LFX.trailPts.visible = false; root.add(LFX.trailPts);
+  // "N is for Narwhal!" label (always faces the phone)
+  const bc = document.createElement('canvas'); bc.width = 640; bc.height = 150; LFX.bannerCanvas = bc;
+  LFX.banner = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(bc), transparent: true, depthTest: false, depthWrite: false }));
+  LFX.banner.renderOrder = 16; LFX.banner.visible = false; root.add(LFX.banner);
+  // confetti
+  const CN = 90, cpos = new Float32Array(CN * 3), ccol = new Float32Array(CN * 3); LFX.conf = [];
+  const pal = [[1, 0.35, 0.24], [1, 0.78, 0.23], [0.25, 0.71, 0.64], [0.44, 0.72, 0.91], [1, 0.62, 0.77]];
+  for (let i = 0; i < CN; i++) { const p = pal[i % pal.length]; ccol.set(p, i * 3); LFX.conf.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0 }); }
+  const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.BufferAttribute(cpos, 3)); cg.setAttribute('color', new THREE.BufferAttribute(ccol, 3));
+  const sq = document.createElement('canvas'); sq.width = sq.height = 16; const sx = sq.getContext('2d'); sx.fillStyle = '#fff'; sx.fillRect(3, 1, 10, 14);
+  LFX.confPts = new THREE.Points(cg, new THREE.PointsMaterial({ size: 0.02, vertexColors: true, map: new THREE.CanvasTexture(sq), transparent: true, depthTest: false, depthWrite: false }));
+  LFX.confPts.renderOrder = 17; LFX.confPts.frustumCulled = false; LFX.confPts.visible = false; root.add(LFX.confPts);
+  const draw = () => {
+    const g = c.getContext('2d'); g.clearRect(0, 0, 256, 256);
+    g.font = '800 236px Gluten, "Chalkboard SE", "Comic Sans MS", cursive'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineJoin = 'round'; g.shadowColor = 'rgba(255,190,60,.95)'; g.shadowBlur = 18;
+    g.lineWidth = 18; g.strokeStyle = '#fffaf0'; g.strokeText(LETTER, 128, 142);
+    g.shadowBlur = 0; const gr = g.createLinearGradient(0, 30, 0, 230); gr.addColorStop(0, '#ffe066'); gr.addColorStop(1, '#ff8a3d');
+    g.fillStyle = gr; g.fillText(LETTER, 128, 142);
+    tex.needsUpdate = true;
+    // where the writing sparkle is for each moment of the reveal: the middle of the letter at that wipe position
+    const px = g.getImageData(0, 0, 256, 256).data, path = []; let last = [0.2, 0.8];
+    for (let k = 0; k <= 60; k++) {
+      const s0 = k / 60; let sx2 = 0, sy2 = 0, n = 0;
+      for (let y = 0; y < 256; y += 3) for (let x = 0; x < 256; x += 3) {
+        if (px[(y * 256 + x) * 4 + 3] < 160) continue;
+        const u = x / 256, v = 1 - y / 256, s1 = u * 0.55 + (1 - v) * 0.45;
+        if (Math.abs(s1 - s0) < 0.02) { sx2 += u; sy2 += v; n++; }
+      }
+      if (n) last = [sx2 / n, sy2 / n]; path.push(last.slice());
+    }
+    LFX.path = path;
+    // label
+    const b = bc.getContext('2d'); b.clearRect(0, 0, 640, 150);
+    const word = NAMES[sheetKey], txt = `${LETTER} is for ${word}!`;
+    let fs = 70; b.font = `800 ${fs}px Gluten, "Chalkboard SE", "Comic Sans MS", cursive`;
+    while (b.measureText(txt).width > 560 && fs > 30) { fs -= 4; b.font = `800 ${fs}px Gluten, "Chalkboard SE", "Comic Sans MS", cursive`; }
+    const w = b.measureText(txt).width + 70;
+    b.fillStyle = 'rgba(255,252,246,.96)'; b.strokeStyle = '#2a1c15'; b.lineWidth = 7; b.beginPath(); b.roundRect((640 - w) / 2, 12, w, 126, 63); b.fill(); b.stroke();
+    b.fillStyle = '#2a1c15'; b.textAlign = 'center'; b.textBaseline = 'middle'; b.fillText(txt, 320, 80);
+    LFX.banner.material.map.needsUpdate = true;
+    LFX.built = true;
+  };
+  (document.fonts && document.fonts.load ? document.fonts.load('800 120px Gluten').catch(() => {}) : Promise.resolve()).then(draw);
+}
+const LT = { write0: 0.35, write1: 2.2, burst: 2.35, out0: 4.6, out1: 5.2 };   // seconds (in the calmer show tempo)
+function startLetterShow() { LFX.t = 0; LFX.burst = false; LFX.shows++; }
+function stepLetterFX(dt) {
+  if (!LFX.built) return;
+  const on = LFX.t >= 0;
+  LFX.mesh.visible = LFX.head.visible = LFX.trailPts.visible = LFX.banner.visible = LFX.confPts.visible = on;
+  if (!on) return;
+  LFX.t += dt; const t = LFX.t, H = LFX.H, C = LFX.center;
+  const rev = THREE.MathUtils.clamp((t - LT.write0) / (LT.write1 - LT.write0), 0, 1);
+  const fade = Math.min(1, t / 0.2) * (1 - THREE.MathUtils.clamp((t - LT.out0) / (LT.out1 - LT.out0), 0, 1));
+  LFX.mat.uniforms.uRev.value = rev * 1.03; LFX.mat.uniforms.uFade.value = fade;
+  const pop = t > LT.write1 ? 1 + 0.18 * Math.max(0, Math.sin(Math.min(1, (t - LT.write1) / 0.35) * Math.PI)) : 1;
+  LFX.mesh.scale.setScalar(pop * (0.9 + 0.1 * Math.min(1, t / 0.4)));
+  LFX.mesh.position.set(C.x, C.y + 0.008 * Math.sin(t * 2.2), C.z);
+  // the writing sparkle
+  const writing = t >= LT.write0 && t <= LT.write1;
+  const p = LFX.path[Math.round(rev * 60)], hx = C.x + (p[0] - 0.5) * H, hy = C.y + (p[1] - 0.5) * H;
+  LFX.head.position.set(hx, hy, C.z + 0.005);
+  LFX.head.scale.setScalar(writing ? 0.075 + 0.015 * Math.sin(t * 30) : 0.0001);
+  // trail: sparkles fall off the pen
+  const tp = LFX.trailPts.geometry.attributes.position;
+  LFX.trail.forEach((q, i) => {
+    if (writing && q.life <= 0 && Math.random() < 0.5) { q.x = hx; q.y = hy; q.vx = (Math.random() - 0.5) * 0.08; q.vy = -0.02 - Math.random() * 0.05; q.life = 0.5 + Math.random() * 0.5; }
+    if (q.life > 0) { q.life -= dt; q.x += q.vx * dt; q.y += q.vy * dt; }
+    tp.setXYZ(i, q.x, q.y, q.life > 0 ? C.z + 0.004 : 99);
+  });
+  tp.needsUpdate = true; LFX.trailPts.material.opacity = 0.9 * fade;
+  // label pops in after the letter is written
+  const bt = THREE.MathUtils.clamp((t - LT.burst) / 0.3, 0, 1), bw = 0.42 * (bt < 1 ? Math.sin(bt * Math.PI / 2) * 1.12 : 1);
+  LFX.banner.scale.set(bw, bw * 150 / 640, 1);
+  LFX.banner.position.set(C.x + H * 0.35, C.y - H * 0.66, C.z + 0.01);
+  LFX.banner.material.opacity = fade;
+  // confetti burst
+  if (!LFX.burst && t >= LT.burst) {
+    LFX.burst = true;
+    LFX.conf.forEach(q => { const a = Math.random() * Math.PI * 2, sp = 0.25 + Math.random() * 0.45;
+      q.x = C.x; q.y = C.y; q.z = C.z; q.vx = Math.cos(a) * sp * 0.8; q.vy = Math.abs(Math.sin(a)) * sp + 0.15; q.vz = (Math.random() - 0.5) * 0.2; q.life = 1.6 + Math.random() * 1.2; });
+  }
+  const cp = LFX.confPts.geometry.attributes.position;
+  LFX.conf.forEach((q, i) => {
+    if (q.life > 0) { q.life -= dt; q.vy -= 0.9 * dt; q.vx *= 0.985; q.x += q.vx * dt + 0.01 * Math.sin(t * 9 + i) * dt; q.y += q.vy * dt; q.z += q.vz * dt; }
+    cp.setXYZ(i, q.x, q.y, q.life > 0 ? q.z : 99);
+  });
+  cp.needsUpdate = true;
+  if (t > LT.out1 && LFX.conf.every(q => q.life <= 0)) LFX.t = -1;
 }
 
 /* ---------- watermark burned into the recording ---------- */
@@ -392,7 +669,7 @@ function resize() {
   renderer.setSize(w, h, false);
   if (video.videoWidth) {
     const va = video.videoWidth / video.videoHeight, sa = w / h;
-    if (va > sa) crop.set(va / sa, 1); else crop.set(1, sa / va);
+    if (va > sa) crop.set(1, sa / va); else crop.set(va / sa, 1);   // show the whole camera picture, never a cropped (zoomed-in) one
   }
   const C = new THREE.Matrix4().makeScale(crop.x, crop.y, 1);
   arCam.projectionMatrix.copy(C).multiply(P);
@@ -696,6 +973,134 @@ function kindStep(dt, standAngleNow) {
   kindTex.needsUpdate = true;
 }
 
+/* ---------- premium character: a hand-drawn film clip that takes over from the child's cut-out, in the child's colors ---------- */
+const HERO_SET = new Set('abcdefghijklmnopqrstuvwxyz'.split('').map(l => 'abc-' + l));
+const HERO = { want: HERO_SET.has(sheetKey), ready: false, on: false, done: false, t: 0, flash: 0 };
+async function loadHero() {
+  if (!HERO.want || HERO.video) return;
+  try {
+    const base = `hero/${sheetKey.slice(4)}`;
+    HERO.meta = await (await fetch(`${base}.json?v=3`)).json();
+    const v = HERO.video = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
+    const kinds = v.canPlayType('video/mp4; codecs="avc1.640028"') ? ['mp4'] : ['mp4', 'webm'];
+    v.addEventListener('error', () => { const k = kinds.shift(); if (k) { v.src = `${base}.${k}?v=1`; v.play().catch(() => {}); } else HERO.want = false; });
+    v.src = `${base}.${kinds.shift()}?v=1`;
+    v.addEventListener('playing', () => { HERO.ready = true; });
+    v.play().catch(() => {});            // muted: allowed after the tap that started the camera
+  } catch (e) { HERO.want = false; }     // no clip: the child's own cut-out simply carries on
+}
+/* the paper patch reaches just around the outermost printed numbers */
+function coverBox([rx0, ry0, rx1, ry1]) {
+  const a = toLocal(rx0, ry0), b = toLocal(rx1, ry1);
+  patch.geometry.dispose(); patch.geometry = new THREE.PlaneGeometry(b.x - a.x, a.y - b.y, 22, 16).translate((a.x + b.x) / 2, (a.y + b.y) / 2, 0);
+  if (patchMat.uniforms.uBox) patchMat.uniforms.uBox.value.set(a.x, b.y, b.x, a.y);
+  patchMat.uniforms.uPaper.value = [[rx0 + 5, ry0 + 5], [rx1 - 5, ry0 + 5], [rx0 + 5, ry1 - 5], [rx1 - 5, ry1 - 5]].map(([x, y]) => toLocal(x, y));   // its corners are empty paper
+}
+function buildHero() {
+  if (HERO.meta.cover) coverBox(HERO.meta.cover[paperSize]);
+  const m = HERO.meta, drawH = (data.base[1] - data.top[1]) * scaleT() / mw, drawW = (data.region[2] - data.region[0] - 24) * scaleT() / mw,
+    k = Math.sqrt((drawH / m.bodyH) * (drawW / m.bodyW)) * 1.1;   // as big as the drawing, whatever its shape
+  const tex = new THREE.VideoTexture(HERO.video); tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+  const V = a => new THREE.Vector3(a[0] / 255, a[1] / 255, a[2] / 255);
+  HERO.mat = new THREE.ShaderMaterial({
+    uniforms: { uMap: { value: tex }, uRefA: { value: V(m.ref[0]) }, uRefB: { value: V(m.ref[1]) }, uA: { value: V(m.ref[0]) }, uB: { value: V(m.ref[1]) },
+      uMix: { value: new THREE.Vector2(0, 0) }, uFlash: { value: 0 }, uH: { value: m.h }, uLight: { value: new THREE.Vector3(1, 1, 1) } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    // the clip holds the picture on top and, below it, where the character is (r), its body (g) and its belly (b)
+    fragmentShader: `varying vec2 vUv; uniform sampler2D uMap; uniform vec3 uRefA; uniform vec3 uRefB; uniform vec3 uA; uniform vec3 uB; uniform vec2 uMix; uniform float uFlash; uniform float uH; uniform vec3 uLight;
+      float lum(vec3 c){ return dot(c, vec3(0.3, 0.59, 0.11)); }
+      vec3 dye(vec3 c, vec3 ref, vec3 to){           // keep the drawn light and shadow, change the paint
+        float l = lum(c) / max(lum(ref), 0.05);
+        return l < 1.0 ? to * pow(l, 0.9) : mix(to, vec3(1.0), min(0.55, (l - 1.0) * 0.5));
+      }
+      void main(){
+        float y = clamp(vUv.y, 1.5 / uH, 1.0 - 1.5 / uH) * 0.5;
+        vec3 k = texture2D(uMap, vec2(vUv.x, y)).rgb;
+        float a = smoothstep(0.35, 0.8, k.r);
+        if (a < 0.01) discard;
+        vec3 c = texture2D(uMap, vec2(vUv.x, y + 0.5)).rgb, o = c;
+        c = mix(c, dye(o, uRefA, uA), smoothstep(0.1, 0.8, k.g) * uMix.x);
+        c = mix(c, dye(o, uRefB, uB), smoothstep(0.1, 0.8, k.b) * uMix.y);
+        c = mix(c * uLight, vec3(1.0, 0.97, 0.85), uFlash);
+        gl_FragColor = vec4(c, a);
+      }`,
+    transparent: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide,
+  });
+  const g = new THREE.PlaneGeometry(m.w * k, m.h * k); g.translate((m.w / 2 - m.foot[0]) * k, (m.foot[1] - m.h / 2) * k, 0);
+  HERO.mesh = new THREE.Mesh(g, HERO.mat); HERO.mesh.renderOrder = 6; HERO.mesh.visible = false; HERO.mesh.frustumCulled = false; toon.add(HERO.mesh);
+  HERO.mid = drawH * 0.5;
+  // the magic moment: a soft burst of light and stars that hides the change
+  HERO.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(255, 226, 140, false), transparent: true, depthTest: false, depthWrite: false }));
+  HERO.glow.renderOrder = 11; HERO.glow.visible = false; root.add(HERO.glow);
+  const N = 80, bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+  HERO.stars = Array.from({ length: N }, () => ({ x: 0, y: 0, vx: 0, vy: 0, life: 0 }));
+  HERO.starPts = new THREE.Points(bg, new THREE.PointsMaterial({ size: 0.045, map: glowTex(255, 205, 80), transparent: true, depthTest: false, depthWrite: false }));
+  HERO.starPts.renderOrder = 12; HERO.starPts.frustumCulled = false; HERO.starPts.visible = false; root.add(HERO.starPts);
+}
+/* the child's paint: the middle color of what they put on the body and on the belly */
+function heroColors() {
+  const w = rt.width, h = rt.height, px = new Uint8Array(w * h * 4);
+  renderer.readRenderTargetPixels(rt, 0, 0, w, h, px);
+  const pick = pts => {
+    const cols = []; let n = 0;
+    for (const [fx, fy, rad] of pts || []) for (let a = -rad; a <= rad; a += 3) for (let b = -rad; b <= rad; b += 3) {
+      const ix = Math.round(fx * w + a), iy = Math.round((1 - fy) * h + b);     // places on the drawing, as fractions of its box
+      if (ix < 0 || iy < 0 || ix >= w || iy >= h) continue;
+      const i = (iy * w + ix) * 4, c = [px[i], px[i + 1], px[i + 2]], hi = Math.max(...c), lo = Math.min(...c); n++;
+      if (hi - lo > 24 && hi > 50 || hi < 110 && hi > 45) cols.push(c);
+    }
+    if (!n || cols.length < n * 0.25) return null;
+    const med = k => cols.map(c => c[k]).sort((a, b) => a - b)[cols.length >> 1], c = [med(0), med(1), med(2)], m = (c[0] + c[1] + c[2]) / 3;
+    return new THREE.Vector3(...c.map(v => THREE.MathUtils.clamp((m + (v - m) * 1.2) / 255, 0, 1)));
+  };
+  const S = HERO.meta.samples, A = pick(S.body), Bc = pick(S.belly), U = HERO.mat.uniforms;
+  U.uMix.value.set(A ? 1 : 0, Bc || (A && !HERO.meta.keepB) ? 1 : 0);
+  if (A) U.uA.value.copy(A);
+  if (Bc) U.uB.value.copy(Bc); else if (A) U.uB.value.set(0.98, 0.965, 0.92);     // belly left white stays paper-white
+}
+/* the character stands in the same light as the page: warm lamp, dim room or bright day */
+const LIGHT = { t: 9, cv: null, to: new THREE.Vector3(1, 1, 1) };
+function roomLight(dt) {
+  LIGHT.t += dt;
+  if (LIGHT.t > 0.5 && video.videoWidth) {
+    LIGHT.t = 0;
+    if (!LIGHT.cv) { LIGHT.cv = document.createElement('canvas'); LIGHT.cv.width = 36; LIGHT.cv.height = 48; LIGHT.g = LIGHT.cv.getContext('2d', { willReadFrequently: true }); }
+    LIGHT.g.drawImage(video, 0, 0, 36, 48);
+    const d = LIGHT.g.getImageData(6, 8, 24, 32).data, a = [];
+    for (let i = 0; i < d.length; i += 4) a.push([d[i], d[i + 1], d[i + 2]]);
+    a.sort((x, y) => (x[0] + x[1] + x[2]) - (y[0] + y[1] + y[2]));
+    const q = a.slice(Math.floor(a.length * 0.6), Math.floor(a.length * 0.9)), m = k => q.reduce((n, c) => n + c[k], 0) / q.length / 242;   // the paper around the drawing
+    LIGHT.to.set(...[0, 1, 2].map(k => THREE.MathUtils.clamp(0.22 + 0.78 * m(k), 0.45, 1)));
+  }
+  HERO.mat.uniforms.uLight.value.lerp(LIGHT.to, Math.min(1, dt * 3));
+}
+function heroSwap() {
+  HERO.on = HERO.done = true; HERO.t = 0; HERO.flash = 1;
+  HERO.video.currentTime = 0; HERO.video.play().catch(() => {});
+  for (const q of HERO.stars) { const a = Math.random() * 6.283, sp = 0.25 + Math.random() * 0.75;
+    q.x = Math.cos(a) * 0.05; q.y = HERO.mid + TOON.h + Math.sin(a) * 0.05; q.vx = Math.cos(a) * sp; q.vy = Math.sin(a) * sp + 0.1; q.life = 0.7 + Math.random() * 0.8; }
+}
+function stepHero(dt) {
+  if (!HERO.want || !HERO.ready) return;
+  if (!HERO.mesh) buildHero();
+  if (HERO.pick) { HERO.pick = false; heroColors(); }
+  if (!HERO.done) heroSwap();                    // the film character rises straight from the page, no flat cut-out first
+  roomLight(dt);
+  bodyG.visible = !HERO.on; HERO.mesh.visible = HERO.on;
+  for (const p of toon.children) if (p !== HERO.mesh && p !== bodyG) p.visible = !HERO.on;
+  // the drawing has left the paper: cover it with the paper's own color
+  patch.visible = HERO.on; if (HERO.on) mvp.copy(P).multiply(anchorS);
+  if (!HERO.on) { HERO.glow.visible = HERO.starPts.visible = false; return; }
+  HERO.t += dt; HERO.flash = Math.max(0, 1 - HERO.t / 0.45);
+  HERO.mat.uniforms.uFlash.value = HERO.flash;
+  const g = HERO.t / 0.6; HERO.glow.visible = g < 1;
+  HERO.glow.position.set(0, HERO.mid + TOON.h, 0.03); HERO.glow.scale.setScalar(HERO.mid * (1.6 + 3.2 * Math.sqrt(g))); HERO.glow.material.opacity = Math.max(0, 1 - g * g);
+  const p = HERO.starPts.geometry.attributes.position; let any = false;
+  HERO.stars.forEach((q, i) => { if (q.life > 0) { any = true; q.life -= dt; q.vx *= 0.97; q.vy = q.vy * 0.97 - 0.35 * dt; q.x += q.vx * dt; q.y += q.vy * dt; } p.setXYZ(i, q.x, q.y, q.life > 0 ? 0.035 : 99); });
+  p.needsUpdate = true; HERO.starPts.visible = any;
+}
+
 /* ---------- state machine ---------- */
 let state = 'idle', stateT = 0, hasTexture = false, popT = 0, standAngle = 0.9;
 function setState(s) {
@@ -709,7 +1114,7 @@ function setState(s) {
   if (IS_FEEL) $('feel').hidden = s !== 'alive';
   if (IS_WINTER) $('snow').classList.toggle('on', s === 'alive');
   if (IS_KIND && kindG && s !== 'alive') kindG.visible = false;
-  if (s === 'alive') { popT = 0; resetToon(); countDone = false; counters.forEach(sp => root.remove(sp)); counters = []; }
+  if (s === 'alive') { popT = 0; resetToon(); countDone = false; letterNext = 0; LFX.t = -1; HERO.on = HERO.done; HERO.flash = 0; HERO.t = 9; counters.forEach(sp => root.remove(sp)); counters = []; }
 }
 
 const easeOutBack = t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
@@ -718,15 +1123,50 @@ const camLocal = new THREE.Vector3(), inv = new THREE.Matrix4();
 const anchorS = new THREE.Matrix4(), sP = new THREE.Vector3(), sQ = new THREE.Quaternion(), sS = new THREE.Vector3();
 const rP = new THREE.Vector3(), rQ = new THREE.Quaternion(), rS = new THREE.Vector3();
 let sInit = false;
+const SLIDE = { d: 0 };
 function smoothAnchor(dt) {
   anchorM.decompose(rP, rQ, rS);
   if (!sInit || !tracked && performance.now() - lastSeen > HOLD_MS) { sP.copy(rP); sQ.copy(rQ); sS.copy(rS); sInit = true; }
   const move = rP.distanceTo(sP) / Math.max(1e-6, rS.x);           // in page widths
-  const a = 1 - Math.exp(-dt * (move > 0.04 ? 30 : 9 + move * 500));
+  // the follower measures the very picture on screen, so any delay here would make the character slide off the page
+  const a = 1 - Math.exp(-dt * (FOL.f && FOL.f.ok ? 22 + move * 12000 : move > 0.04 ? 40 : 9 + move * 700));
+  SLIDE.d = rP.distanceTo(sP) * (1 - a) / Math.max(1e-6, rS.x);
   sP.lerp(rP, a); sQ.slerp(rQ, a); sS.lerp(rS, a);
   anchorS.compose(sP, sQ, sS);
 }
 
+
+/* ---------- soft body: one continuous shape that bends, bulges, breathes and swims ---------- */
+let softGeo = null;
+const SOFT = { f: 0, vf: 0, w: 0, vw: 0, ymin: 0, H: 1, xc: 0, W: 1, swim: false };
+function stepSoft(dt, t) {
+  if (!softGeo) return;
+  // follow-through: the top of the body lags behind the lean, and wobbles after landings
+  SOFT.vf = spring(SOFT.f, SOFT.vf, TOON.k * 0.9 + TOON.r * 0.6, 6.5, 0.22, dt); SOFT.f += SOFT.vf * dt;
+  if (TOON.land > 0.05 && TOON.land !== SOFT.lastLand) { SOFT.vw += TOON.land * 6; SOFT.lastLand = TOON.land; }
+  SOFT.vw = spring(SOFT.w, SOFT.vw, 0, 11, 0.12, dt); SOFT.w += SOFT.vw * dt;
+  const r = softGeo.userData.rest, p = softGeo.attributes.position, H = SOFT.H, W = SOFT.W, n = r.length / 3;
+  const squash = Math.max(0, -TOON.s), breath = Math.sin(t * 2.3), d = Math.min(1, TOON.stand);
+  const lean = (SOFT.f - TOON.k * 0.6) * 0.55;               // what the stiff lean doesn't already do: the curve
+  for (let i = 0; i < n; i++) {
+    const x = r[i * 3], y = r[i * 3 + 1], yn = Math.min(1, Math.max(0, (y - SOFT.ymin) / H)), xn = (x - SOFT.xc) / W;
+    let dx = 0, dy = 0;
+    if (!SOFT.swim) {
+      dx += lean * H * yn * yn;                                     // bend like a soft toy
+      dx += SOFT.w * 0.05 * H * Math.pow(yn, 3);                     // head wobble after a landing
+      const belly = Math.sin(Math.PI * yn);
+      dx += (x - SOFT.xc) * (0.55 * squash + 0.018 * breath * d) * belly; // belly bulges when it squashes, and breathes
+      dy += H * 0.012 * breath * d * yn;
+    } else {
+      const amp = 0.06 * H * d * (0.35 + Math.abs(xn) * 1.3);
+      dy += amp * Math.sin(2 * Math.PI * (xn * 0.9 - t * 0.75));     // a wave runs through the body
+      dy += SOFT.w * 0.04 * H * Math.abs(xn);
+      dx += (x - SOFT.xc) * 0.4 * squash * Math.sin(Math.PI * yn);
+    }
+    p.setXY(i, x + dx, y + dy);
+  }
+  p.needsUpdate = true;
+}
 
 /* ---------- cartoon performance: springs, squash & stretch, anticipation, follow-through ---------- */
 const TOON = {};
@@ -754,6 +1194,10 @@ const ACTS = {
   wiggle: { dur: 1.6, f(t) { const w = Math.sin(t * Math.PI / 1.6); TOON.kT = 0.3 * Math.sin(t * 2 * Math.PI * 2.4) * w;
                              TOON.rT = 0.07 * Math.sin(t * 2 * Math.PI * 1.2) * w; TOON.sT = 0.06 * Math.abs(Math.sin(t * 2 * Math.PI * 2.4)) * w; } },
   tilt:   { dur: 1.4, f(t, a) { a.dir = a.dir || (Math.random() < 0.5 ? -1 : 1); TOON.rT = t < 0.9 ? 0.2 * a.dir : 0; TOON.sT = t < 0.9 ? 0.04 : 0; } },
+  // the drawing gathers itself, leaps, and turns into the film character while it is edge-on
+  morph:  { dur: 2.2, f(t, a) { if (t < 0.55) { TOON.sT = -0.3 * Math.min(1, t / 0.25); TOON.kT = 0.09 * Math.sin(t * 95) * (t / 0.55); }
+                                  else if (!a.done) { a.done = 1; TOON.sT = 0; TOON.kT = 0; launch(0.12, 1); }
+                                  if (!HERO.on && a.done && (TOON.spin >= Math.PI * 1.5 || t > 1.6)) heroSwap(); } },
   yawn:   { dur: 1.6, f(t) { TOON.sT = t < 0.7 ? 0.28 * Math.min(1, t / 0.45) : (t < 0.95 ? -0.14 : 0); TOON.kT = t < 0.7 ? -0.06 : 0; } },
   joy:    { dur: 1.9, f(t, a) { if (t < 0.4) { TOON.sT = -0.18; TOON.kT = 0.07 * Math.sin(t * 110); TOON.rT = 0.03 * Math.sin(t * 77); }
                                   else if (!a.done) { a.done = 1; TOON.sT = 0; TOON.kT = 0; TOON.rT = 0; launch(0.13, 1); } } },
@@ -856,6 +1300,13 @@ ACTS.count = { dur: 1, f(t, a) {
   ACTS.count.dur = 0.35 + n * step + 0.6;
 } };
 const HOPPER = ['hop', 'wiggle', 'hop2', 'tilt', 'hop', 'bigspin', 'yawn', 'wiggle'];
+/* ABC letter show: look up while the letter is written, then a happy spin as the confetti bursts */
+ACTS.letter = { dur: 3.4, f(t, a) {
+  if (t < 0.25) { TOON.sT = -0.12; }
+  else if (t < LT.write1) { TOON.sT = 0.06; TOON.rT = 0.05 * Math.sin(t * 2.4); TOON.kT = 0.04 * Math.sin(t * 3.1); }
+  else if (!a.done) { a.done = 1; TOON.sT = 0; TOON.rT = 0; TOON.kT = 0; launch(0.12, 1); }
+} };
+let letterNext = 0;
 const HANGER = ['swing', 'jingle', 'boing', 'swing'];
 function stepToon(dt, t) {
   const hanging = data.motion === 'swing';
@@ -867,11 +1318,16 @@ function stepToon(dt, t) {
     if (IS_FEEL && F.phase !== 'done') {}
     else if (IS_WINTER && !winterDone && !hanging) { winterDone = true; TOON.act = { name: WIN_ACT[sheetKey] || 'hop', t: 0 }; }
     else if (data.count && !countDone && !hanging) { countDone = true; TOON.act = { name: 'count', t: 0 }; }
+    else if (HERO.want && HERO.mesh && !HERO.done) { if (TOON.rest <= 0.2 && TOON.stand > 0.9) TOON.act = { name: 'morph', t: 0 }; }
+    else if (HERO.on) {        // the clip does the acting: only the letter show comes round now and then
+      if (LFX.built && LFX.t < 0 && TOON.rest <= 0) { TOON.rest = letterNext++ ? 9 : 5; startLetterShow(); }
+    }
+    else if (IS_ABC && LFX.built && letterNext <= 0 && LFX.t < 0 && TOON.stand > 0.9) { letterNext = 3; TOON.act = { name: 'letter', t: 0 }; startLetterShow(); }
     else if (TOON.joy && !hanging) { TOON.joy = false; TOON.act = { name: 'joy', t: 0 }; }
     else if (TOON.rest <= 0) {
       const list = hanging ? HANGER : HOPPER; let name;
       do { name = list[Math.floor(Math.random() * list.length)]; } while (name === TOON.lastAct && list.length > 1);
-      TOON.act = { name, t: 0 }; TOON.lastAct = name;
+      TOON.act = { name, t: 0 }; TOON.lastAct = name; letterNext--;
     }
   }
   if (TOON.act) {
@@ -905,7 +1361,8 @@ function stepToon(dt, t) {
   const M = new THREE.Matrix4().makeTranslation(P0.x, P0.y + TOON.h, 0)
     .multiply(new THREE.Matrix4().makeRotationZ(TOON.r))
     .multiply(new THREE.Matrix4().set(1, TOON.k * 0.6, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1))   // gentler lean
-    .multiply(new THREE.Matrix4().makeScale(g * sx * Math.cos(TOON.spin), g * sy, 1))
+    .multiply(new THREE.Matrix4().makeRotationY(TOON.spin))
+    .multiply(new THREE.Matrix4().makeScale(g * sx, g * sy, 1))
     .multiply(new THREE.Matrix4().makeTranslation(-P0.x, -P0.y, 0));
   toon.matrix.copy(M); toon.matrixWorldNeedsUpdate = true;
 }
@@ -914,6 +1371,7 @@ function animate(now) {
   requestAnimationFrame(animate);
   if (!controller) return;
   const t = now / 1000;
+  follow(now);
   const visible = tracked || (now - lastSeen < HOLD_MS);
   const dt = Math.min(0.1, (now - (animate.last || now)) / 1000); animate.last = now;
   if (state === 'alive') animateBubble(dt);
@@ -921,7 +1379,7 @@ function animate(now) {
   if (state === 'scanning' && tracked) { setState(hasTexture ? 'alive' : 'capturing'); if (IS_KIND && kindG && state === 'alive') kindG.visible = true; }
   if (state === 'capturing') {
     if (!tracked) { setState('scanning'); }
-    else { extract(); if (now - stateT > 1300) { hasTexture = true; finalizeCutout(); setState('alive'); if (IS_KIND) kindShow(); if (NAME_READING) readName(); } }
+    else { extract(); if (now - stateT > 1300 && (!HERO.want || HERO.ready || now - stateT > 5000)) { hasTexture = true; finalizeCutout(); if (HERO.mat) heroColors(); else HERO.pick = true; setState('alive'); if (IS_KIND) kindShow(); if (NAME_READING) readName(); } }
   }
   if (state === 'alive' && !visible) setState('scanning');
 
@@ -932,7 +1390,10 @@ function animate(now) {
   if (state === 'alive') {
     popT = Math.min(1, popT + dt / 0.9);
     stepToon(dt * SLOW, t * SLOW);
+    stepSoft(dt * SLOW, t * SLOW);
+    stepHero(dt);
     stepCounters(dt);
+    if (IS_ABC) stepLetterFX(dt * SLOW);
     // stand up facing the phone, on a spring so it overshoots and settles like a cartoon
     inv.copy(anchorS).invert(); camLocal.set(0, 0, 0).applyMatrix4(inv);
     const target = THREE.MathUtils.clamp(Math.atan2(-(camLocal.y - B.y), camLocal.z), 0.3, 1.35);
@@ -940,10 +1401,10 @@ function animate(now) {
     root.rotation.x = standAngle * TOON.stand;
     root.position.z = 0.002 + 0.05 * Math.min(1, TOON.stand);
     root.scale.setScalar(1.07);
-    root.rotation.y = 0.28 * Math.sin(t * 0.9) * Math.min(1, TOON.stand);   // a slow turn shows off the thickness
+    root.rotation.y = (HERO.on ? 0.1 : 0.28) * Math.sin(t * 0.9) * Math.min(1, TOON.stand);   // a slow turn shows off the thickness
     root.visible = true; shadow.visible = true;
     if (IS_KIND) { root.visible = false; shadow.visible = false; kindStep(dt * 0.9, Math.min(1.35, standAngle * Math.min(1, TOON.stand) + 0.15)); }
-    patchMat.uniforms.uOpacity.value = Math.min(0.96, popT * 2);
+    patchMat.uniforms.uOpacity.value = HERO.on ? 1 : Math.min(0.96, popT * 2);
     const d = Math.min(1, Math.max(0, popT - 0.4) / 0.6), beat = t * SLOW * 2 * Math.PI * 1.15;
     const busy = TOON.act ? 0.45 : 1;   // parts calm down while the body performs, then flop on landings
     for (const piv of rigParts) {
@@ -977,14 +1438,15 @@ function animate(now) {
     snow.material.opacity = d * 0.95;
     for (let i = 0; i < seed.length; i++) {
       const [x, y0, z, v] = seed[i];
-      const y = 1.05 - ((y0 + t * v) % 1.05);
-      snowPos.setXYZ(i, x + 0.02 * Math.sin(t * 1.5 + i), y, z);
+      const y = SEA ? ((y0 + t * v * 0.8) % 1.05) : 1.05 - ((y0 + t * v) % 1.05);
+      snowPos.setXYZ(i, x + (SEA ? 0.035 : 0.02) * Math.sin(t * (SEA ? 2.2 : 1.5) + i), y, z);
     }
     snowPos.needsUpdate = true;
   } else {
     root.visible = false; shadow && (shadow.visible = false);
   }
 
+  if (now - softT > 90) { softT = now; softG.globalAlpha = 0.35; softG.drawImage(video, 0, 0, 12, 16); softTex.needsUpdate = true; }
   renderer.setRenderTarget(null);
   renderer.clear();
   renderer.render(bgScene, orthoCam);
@@ -995,7 +1457,7 @@ function animate(now) {
 /* ---------- start: camera or photo ---------- */
 async function startWith(stream) {
   $('start').hidden = true;
-  video.srcObject = stream;
+  video.srcObject = stream; loadHero();
   await new Promise(r => { if (video.readyState >= 1) r(); else video.onloadedmetadata = r; });
   await video.play().catch(() => {});
   video.setAttribute('width', video.videoWidth); video.setAttribute('height', video.videoHeight);
@@ -1010,6 +1472,7 @@ async function startWith(stream) {
     inkTex.minFilter = THREE.LinearFilter; inkTex.generateMipmaps = false;
   }
   if (controller) controller.stopProcessVideo();
+  FOL.rest = FOL.mind = false; FOL.good = 0; FOL.f = null;
   globalThis.__MINDAR_FOVY = FOV_OVERRIDE || (video.videoHeight >= video.videoWidth ? 64 : 50);
   controller = new window.MINDAR.IMAGE.Controller({
     inputWidth: video.videoWidth, inputHeight: video.videoHeight, maxTrack: 1,
@@ -1017,8 +1480,10 @@ async function startWith(stream) {
     onUpdate: d => {
       if (d.type !== 'updateMatrix') return;
       updates++;
-      if (d.worldMatrix) { anchorM.fromArray(d.worldMatrix).multiply(postMatrix); tracked = true; lastSeen = performance.now(); }
-      else tracked = false;
+      FOL.mind = !!d.worldMatrix; if (FOL.mind) finderSays();
+      if (d.worldMatrix) FOL.M.fromArray(d.worldMatrix).multiply(postMatrix);
+      if (FOL.f && FOL.f.ok) return;                       // the follower has the page and is steadier
+      tracked = FOL.mind; if (tracked) { anchorM.copy(FOL.M); lastSeen = performance.now(); }
     },
   });
   P.fromArray(controller.getProjectionMatrix());
@@ -1035,15 +1500,47 @@ async function startWith(stream) {
   else { extractMat.uniforms.uVideo.value = videoTex; patchMat.uniforms.uVideo.value = videoTex; }
   resize();
   await controller.dummyRun(video);
+  hookFinder();
   controller.processVideo(video);
   $('controls').hidden = false;
   hasTexture = false;
   setState('scanning');
 }
 
+/* the phone's normal 1x camera: some Android browsers hand over the telephoto lens or a zoomed-in picture */
+async function openCamera() {
+  const size = { width: { ideal: 1280 }, height: { ideal: 960 }, aspectRatio: { ideal: 4 / 3 } }, info = [];
+  let stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', ...size } });
+  try {
+    let track = stream.getVideoTracks()[0];
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+    info.push('got: ' + track.label, 'all: ' + cams.map(c => c.label).join(' | '));
+    const back = cams.filter(c => /facing back/i.test(c.label)).map(c => ({ c, n: +((c.label.match(/camera2?\s*(\d+)/i) || [])[1] ?? 99) })).sort((x, y) => x.n - y.n);
+    const want = back.length && back[0].c;                       // Android numbers the main back camera lowest
+    if (want && want.label !== track.label) {
+      stream.getTracks().forEach(t => t.stop());
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { deviceId: { exact: want.deviceId }, ...size } }); }
+      catch (e) { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', ...size } }); }
+      track = stream.getVideoTracks()[0]; info.push('now: ' + track.label);
+    }
+    const caps = track.getCapabilities ? track.getCapabilities() : {}, z = track.getSettings ? track.getSettings().zoom : undefined;
+    if (caps.zoom) {
+      info.push(`zoom ${z} (${caps.zoom.min}-${caps.zoom.max})`);
+      const one = Math.max(caps.zoom.min, Math.min(1, caps.zoom.max));
+      if (z !== undefined && z !== one) { await track.applyConstraints({ advanced: [{ zoom: one }] }).catch(() => {}); info.push('set ' + track.getSettings().zoom); }
+    }
+  } catch (e) { info.push(String(e)); }
+  if (params.get('camlog')) {                                        // test only: say which camera this is
+    const st = stream.getVideoTracks()[0].getSettings(), el = document.createElement('div');
+    el.style.cssText = 'position:fixed;left:8px;right:8px;top:64px;z-index:99;font:12px/1.4 monospace;color:#fff;background:rgba(0,0,0,.6);padding:8px;border-radius:8px;white-space:pre-wrap;pointer-events:none';
+    el.textContent = info.concat(`picture ${st.width}x${st.height}`).join('\n'); document.body.appendChild(el);
+  }
+  return stream;
+}
+
 $('start-btn').addEventListener('click', async () => {
     try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 960 } } });
+    const stream = await openCamera();
     await startWith(stream);
     // phone flashlight, where the browser allows it: dim rooms make the page hard to find
     const track = stream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
@@ -1074,7 +1571,7 @@ async function usePhoto(file) {
 $('photo-btn').addEventListener('click', () => $('file').click());
 $('photo-btn2').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) usePhoto(f); e.target.value = ''; });
-$('again').addEventListener('click', () => { hasTexture = false; hideBubble(); if (IS_FEEL) resetFeel(); winterDone = false; kindT = 0; if (kindG) kindG.visible = false; setState('scanning'); });
+$('again').addEventListener('click', () => { hasTexture = false; if (FOL.f) FOL.f.clear(); tracked = false; if (FOL.rest) { FOL.rest = FOL.mind = false; controller.processVideo(video); } HERO.done = HERO.on = false; hideBubble(); if (IS_FEEL) resetFeel(); winterDone = false; kindT = 0; if (kindG) kindG.visible = false; setState('scanning'); });
 if (IS_WINTER) {   // gentle snowfall over the camera view
   const sn = $('snow');
   for (let i = 0; i < 40; i++) {
@@ -1164,6 +1661,7 @@ $('share').addEventListener('click', async () => {
 
 /* ---------- test hook (used by automated checks; harmless in production) ---------- */
 window.__ar = {
+  get follower() { return FOL.f; }, get mind() { return FOL.mind; }, get slide() { return SLIDE.d; }, get anchorPos() { return anchorS.elements.slice(); },
   get state() { return state; }, get tracked() { return tracked; }, get updates() { return updates; },
   extractPNG() {
     if (!rt) return null;
