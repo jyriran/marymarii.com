@@ -976,7 +976,7 @@ function kindStep(dt, standAngleNow) {
 }
 
 /* ---------- premium character: a hand-drawn film clip that takes over from the child's cut-out, in the child's colors ---------- */
-const HERO_SET = new Set(['abcdefghijklmnopqrstuvwxyz'.split('').map(l => 'abc-' + l), 'bunny frog flamingo bear crab elephant monkey penguin giraffe cat owl turtle'.split(' ').map(n => 'm-' + n)].flat());
+const HERO_SET = new Set(['abcdefghijklmnopqrstuvwxyz'.split('').map(l => 'abc-' + l), 'bunny frog flamingo bear crab elephant monkey penguin giraffe cat owl turtle'.split(' ').map(n => 'm-' + n), Array.from({ length: 20 }, (_, i) => 'n' + (i + 1))].flat());
 const HERO = { want: HERO_SET.has(sheetKey), ready: false, on: false, done: false, t: 0, flash: 0 };
 async function loadHero() {
   if (!HERO.want || HERO.video) return;
@@ -985,9 +985,10 @@ async function loadHero() {
     HERO.meta = await (await fetch(`${base}.json?v=3`)).json();
     const v = HERO.video = document.createElement('video');
     v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
+    const film = HERO.meta.clip ? `hero/${HERO.meta.clip}` : base;      // some numbers share their animal with the move pages
     const kinds = v.canPlayType('video/mp4; codecs="avc1.640028"') ? ['mp4'] : ['mp4', 'webm'];
-    v.addEventListener('error', () => { const k = kinds.shift(); if (k) { v.src = `${base}.${k}?v=1`; v.play().catch(() => {}); } else HERO.want = false; });
-    v.src = `${base}.${kinds.shift()}?v=1`;
+    v.addEventListener('error', () => { const k = kinds.shift(); if (k) { v.src = `${film}.${k}?v=1`; v.play().catch(() => {}); } else HERO.want = false; });
+    v.src = `${film}.${kinds.shift()}?v=1`;
     v.addEventListener('playing', () => { HERO.ready = true; });
     v.play().catch(() => {});            // muted: allowed after the tap that started the camera
   } catch (e) { HERO.want = false; }     // no clip: the child's own cut-out simply carries on
@@ -1003,7 +1004,7 @@ function buildHero() {
   if (HERO.meta.cover) coverBox(HERO.meta.cover[paperSize]);
   if (HERO.meta.hole) patchMat.uniforms.uHole.value.set(...HERO.meta.hole[paperSize]);
   const m = HERO.meta, drawH = (data.base[1] - data.top[1]) * scaleT() / mw, drawW = (data.region[2] - data.region[0] - 24) * scaleT() / mw,
-    k = m.move ? Math.min(drawH / m.bodyH * 0.97, 0.62 / m.bodyW) : Math.sqrt((drawH / m.bodyH) * (drawW / m.bodyW)) * 1.1;   // as big as the drawing, whatever its shape
+    k = m.move ? Math.min(drawH / m.bodyH * 0.97, 0.62 / m.bodyW) : m.count ? Math.min(drawH / m.bodyH * 0.97, Math.max(drawW * 1.12, 0.36) / m.bodyW) : Math.sqrt((drawH / m.bodyH) * (drawW / m.bodyW)) * 1.1;   // as big as the drawing, whatever its shape
   const tex = new THREE.VideoTexture(HERO.video); tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false;
   const V = a => new THREE.Vector3(a[0] / 255, a[1] / 255, a[2] / 255);
   HERO.mat = new THREE.ShaderMaterial({
@@ -1111,8 +1112,32 @@ function stepMoveShow() {
   MSHOW.num.visible = k < 5;
   if (k < 5) { const nm = MSHOW.num.material; if (nm.map !== MSHOW.nums[k]) { nm.map = MSHOW.nums[k]; nm.needsUpdate = true; } MSHOW.num.scale.setScalar(0.2 * (1 + 0.28 * Math.max(0, 1 - age / 0.25))); }
 }
+/* 123 pages: the animal makes exactly as many hops as the number on the page, everyone counts along, then it rests and starts again */
+const WORDS = 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ');
+const CSHOW = { rounds: 0, last: 0, from: 0, k: 0, rest: 0, title: null, titles: [] };
+function countRestart() { CSHOW.from = null; CSHOW.k = 0; CSHOW.rest = 0; for (const sp of counters) sp.userData.life = Math.min(sp.userData.life, sp.userData.t); }
+function stepCountShow(dt) {
+  const n = data.count, m = HERO.meta.count, v = HERO.video, each = m.dur / m.counts, C = CSHOW;
+  if (!C.title) {
+    C.title = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false })); C.title.renderOrder = 16; C.title.visible = false; anchor.add(C.title);
+    C.title.position.set(0, toLocal(620, data.target.height * 0.865).y, 0.03); C.title.scale.set(0.84, 0.84 * 130 / 900, 1);
+    (document.fonts && document.fonts.load ? document.fonts.load('800 80px Gluten').catch(() => {}) : Promise.resolve()).then(() => {
+      const w = WORDS[n - 1]; C.titles = [moveCard('Count with me!', 900, 130, 74, true), moveCard(`${n} · ${w[0].toUpperCase() + w.slice(1)}!`, 900, 130, 80, true)]; });
+  }
+  if (!C.titles.length) return;
+  if (v.currentTime < C.last - 0.3) C.rounds++; C.last = v.currentTime;
+  const at = C.rounds * m.counts + v.currentTime / each - (m.stand || 0);          // counted from the moment it stands
+  if (C.from === null) C.from = Math.ceil(at - 0.2);
+  const done = at - C.from, want = Math.min(n, Math.floor(done + 0.68));            // the number pops up on the way up
+  while (C.k < want) popCounter(++C.k);
+  if (done >= n) {
+    if (!C.rest && !m.float) v.pause();
+    C.rest += dt; if (C.rest > 3) { countRestart(); if (v.paused) v.play().catch(() => {}); }
+  }
+  const tex = C.titles[C.rest ? 1 : 0], tm = C.title.material; if (tm.map !== tex) { tm.map = tex; tm.needsUpdate = true; } C.title.visible = true;
+}
 function heroSwap() {
-  MSHOW.rounds = 0; MSHOW.last = 0;
+  MSHOW.rounds = 0; MSHOW.last = 0; CSHOW.rounds = 0; CSHOW.last = 0; countRestart(); if (IS_123) CSHOW.from = null;
   HERO.on = HERO.done = true; HERO.t = 0; HERO.flash = 1;
   HERO.video.currentTime = 0; HERO.video.play().catch(() => {});
   for (const q of HERO.stars) { const a = Math.random() * 6.283, sp = 0.25 + Math.random() * 0.75;
@@ -1319,12 +1344,16 @@ function popCounter(k) {
   const n = data.count, per = Math.min(n, 10), gap = n > 5 ? 0.056 : 0.07;
   const col = (k - 1) % 10, row = Math.floor((k - 1) / 10);
   sp.position.set(T.x - B.x + (col - (per - 1) / 2) * gap, T.y - B.y + 0.04 + row * 0.06, 0.02);
-  const step = countStep(n); sp.userData = { t: 0, life: (n - k + 1) * step / SLOW + 1.6 }; sp.scale.setScalar(0.001); root.add(sp); counters.push(sp);
+  if (HERO.on) {                       // drawn animals are tall: the numbers line up big and clear below them, ten in a row
+    const inRow = row === Math.floor((n - 1) / 10) ? n - row * 10 : 10, rows = Math.ceil(n / 10);
+    sp.position.set((col - (inRow - 1) / 2) * 0.088 - B.x, toLocal(620, data.target.height * 0.8).y + (rows - 1 - row) * 0.094 - B.y, 0.03);
+  }
+  const step = countStep(n); sp.userData = { t: 0, life: HERO.on ? 1e9 : (n - k + 1) * step / SLOW + 1.6 }; sp.scale.setScalar(0.001); root.add(sp); counters.push(sp);
 }
 function stepCounters(dt) {
   for (const sp of counters) {
     const u = sp.userData; u.t += dt;
-    const grow = Math.min(1, u.t / 0.25), s = (data.count > 5 ? 0.052 : 0.068) * (grow < 1 ? 1.25 * Math.sin(grow * Math.PI / 2) : 1 + 0.25 * Math.max(0, 1 - (u.t - 0.25) / 0.2));
+    const grow = Math.min(1, u.t / 0.25), s = (HERO.on ? 0.082 : data.count > 5 ? 0.052 : 0.068) * (grow < 1 ? 1.25 * Math.sin(grow * Math.PI / 2) : 1 + 0.25 * Math.max(0, 1 - (u.t - 0.25) / 0.2));
     sp.scale.setScalar(s);
     sp.material.opacity = u.t > u.life ? Math.max(0, 1 - (u.t - u.life) / 0.6) : 1;   // all numbers stay until the count is done, then fade
   }
@@ -1354,8 +1383,9 @@ function stepToon(dt, t) {
     TOON.sT = 0.018 * Math.sin(t * 2 * Math.PI * 0.9); TOON.kT = 0.03 * Math.sin(t * 2 * Math.PI * 0.45); TOON.rT = 0;
     if (IS_FEEL && F.phase !== 'done') {}
     else if (IS_WINTER && !winterDone && !hanging) { winterDone = true; TOON.act = { name: WIN_ACT[sheetKey] || 'hop', t: 0 }; }
-    else if (data.count && !countDone && !hanging) { countDone = true; TOON.act = { name: 'count', t: 0 }; }
+    else if (data.count && !countDone && !hanging && !HERO.want) { countDone = true; TOON.act = { name: 'count', t: 0 }; }
     else if (HERO.want && HERO.mesh && !HERO.done) { if (TOON.rest <= 0.2 && TOON.stand > 0.9) TOON.act = { name: 'morph', t: 0 }; }
+    else if (HERO.on && IS_123) { TOON.sT = CSHOW.rest ? 0.022 * Math.sin(t * 5) : 0; TOON.kT = TOON.rT = 0; TOON.joy = false; }
     else if (HERO.on && IS_KIND) { TOON.sT = TOON.kT = TOON.rT = 0; TOON.joy = false; }
     else if (HERO.on) {        // the clip does the acting: only the letter show comes round now and then
       if (LFX.built && LFX.t < 0 && TOON.rest <= 0) { TOON.rest = letterNext++ ? 9 : 5; startLetterShow(); }
@@ -1441,6 +1471,7 @@ function animate(now) {
     root.scale.setScalar(1.07);
     root.rotation.y = (HERO.on ? 0.1 : 0.28) * Math.sin(t * 0.9) * Math.min(1, TOON.stand);   // a slow turn shows off the thickness
     root.visible = true; shadow.visible = true;
+    if (IS_123 && HERO.on) stepCountShow(dt);
     if (IS_KIND && HERO.on) { if (kindG) kindG.visible = false; stepMoveShow(); }
     else if (IS_KIND) { root.visible = false; shadow.visible = false; kindStep(dt * 0.9, Math.min(1.35, standAngle * Math.min(1, TOON.stand) + 0.15)); }
     patchMat.uniforms.uOpacity.value = HERO.on ? 1 : Math.min(0.96, popT * 2);
@@ -1701,7 +1732,7 @@ $('share').addEventListener('click', async () => {
 /* ---------- test hook (used by automated checks; harmless in production) ---------- */
 window.__ar = {
   get follower() { return FOL.f; }, get mind() { return FOL.mind; }, get slide() { return SLIDE.d; }, get anchorPos() { return anchorS.elements.slice(); },
-  get state() { return state; }, get tracked() { return tracked; }, get updates() { return updates; },
+  get count() { return IS_123 ? { k: CSHOW.k, rest: +CSHOW.rest.toFixed(1), shown: counters.length } : null; }, get state() { return state; }, get tracked() { return tracked; }, get updates() { return updates; },
   extractPNG() {
     if (!rt) return null;
     const w = rt.width, h = rt.height, px = new Uint8Array(w * h * 4);
