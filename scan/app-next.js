@@ -1095,11 +1095,14 @@ const camLocal = new THREE.Vector3(), inv = new THREE.Matrix4();
 const anchorS = new THREE.Matrix4(), sP = new THREE.Vector3(), sQ = new THREE.Quaternion(), sS = new THREE.Vector3();
 const rP = new THREE.Vector3(), rQ = new THREE.Quaternion(), rS = new THREE.Vector3();
 let sInit = false;
+const SLIDE = { d: 0 };
 function smoothAnchor(dt) {
   anchorM.decompose(rP, rQ, rS);
   if (!sInit || !tracked && performance.now() - lastSeen > HOLD_MS) { sP.copy(rP); sQ.copy(rQ); sS.copy(rS); sInit = true; }
   const move = rP.distanceTo(sP) / Math.max(1e-6, rS.x);           // in page widths
-  const a = 1 - Math.exp(-dt * (move > 0.04 ? 40 : (FOL.f && FOL.f.ok ? 22 : 9) + move * 700));
+  // the follower measures the very picture on screen, so any delay here would make the character slide off the page
+  const a = 1 - Math.exp(-dt * (FOL.f && FOL.f.ok ? 22 + move * 12000 : move > 0.04 ? 40 : 9 + move * 700));
+  SLIDE.d = rP.distanceTo(sP) * (1 - a) / Math.max(1e-6, rS.x);
   sP.lerp(rP, a); sQ.slerp(rQ, a); sS.lerp(rS, a);
   anchorS.compose(sP, sQ, sS);
 }
@@ -1629,7 +1632,7 @@ $('share').addEventListener('click', async () => {
 
 /* ---------- test hook (used by automated checks; harmless in production) ---------- */
 window.__ar = {
-  get follower() { return FOL.f; }, get mind() { return FOL.mind; }, get anchorPos() { return anchorS.elements.slice(); },
+  get follower() { return FOL.f; }, get mind() { return FOL.mind; }, get slide() { return SLIDE.d; }, get anchorPos() { return anchorS.elements.slice(); },
   get state() { return state; }, get tracked() { return tracked; }, get updates() { return updates; },
   extractPNG() {
     if (!rt) return null;
