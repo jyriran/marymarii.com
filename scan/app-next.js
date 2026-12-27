@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import './lib/mindar-image.prod.js';
+import { Follower, inv3, mul3, ap, fit } from './follow.js?v=1';
 /* Camera field of view (vertical, degrees). MindAR assumes 45, but phone main cameras see about 64 degrees along
    the long side of the picture and about 50 along the short side. ?fov= overrides it for testing. */
 const FOV_OVERRIDE = Number(new URLSearchParams(location.search).get('fov')) || 0;
@@ -90,6 +91,58 @@ const anchor = new THREE.Group();
 anchor.matrixAutoUpdate = false;
 anchor.visible = false;
 arScene.add(anchor);
+
+/* ---------- keeps hold of the page once it was found (follow.js) ---------- */
+const FOL = { f: null, M: new THREE.Matrix4(), mind: false, fresh: false, t: -1, still: 0, off: 0, last: null };
+const NO_FOLLOW = new URLSearchParams(location.search).get('follow') === '0';
+const pageBox = () => { const y = mh / mw / 2; return [-0.47, -y + 0.03, 0.47, y - 0.03]; };
+function poseToH(M) {                                             // page -> small picture
+  const e = M.elements, p = P.elements, w = FOL.f.w, h = FOL.f.h;
+  const col = i => [p[0] * e[i] + p[8] * e[i + 2], p[5] * e[i + 1] + p[9] * e[i + 2], -e[i + 2]], a = col(0), b = col(4), c = col(12);
+  const N = [w / 2, 0, w / 2 - 0.5, 0, -h / 2, h / 2 - 0.5, 0, 0, 1], H = mul3(N, [a[0], b[0], c[0], a[1], b[1], c[1], a[2], b[2], c[2]]);
+  return H.map(v => v / H[8]);
+}
+function hToPose(H, out) {
+  const p = P.elements, w = FOL.f.w, h = FOL.f.h, D = mul3([2 / w, 0, 1 / w - 1, 0, -2 / h, 1 - 1 / h, 0, 0, 1], H);
+  const G = mul3(inv3([p[0], 0, p[8], 0, p[5], p[9], 0, 0, -1]), D), v = i => new THREE.Vector3(G[i], G[3 + i], G[6 + i]);
+  let a = v(0), b = v(1), c = v(2); const k = (c.z > 0 ? -1 : 1) * 2 / (a.length() + b.length());
+  a.multiplyScalar(k); b.multiplyScalar(k); c.multiplyScalar(k * mw);
+  const m = a.clone().add(b).normalize(), d = a.clone().sub(b); d.addScaledVector(m, -d.dot(m)).normalize();   // square corners again
+  a.copy(m).add(d).multiplyScalar(Math.SQRT1_2); b.copy(m).sub(d).multiplyScalar(Math.SQRT1_2);
+  const n = a.clone().cross(b);
+  out.makeBasis(a.multiplyScalar(mw), b.multiplyScalar(mw), n.multiplyScalar(mw)).setPosition(c);
+}
+function follow(now) {
+  if (NO_FOLLOW || !video.videoWidth || video.currentTime === FOL.t || state === 'start') return;
+  FOL.t = video.currentTime;
+  if (!FOL.f || FOL.vw !== video.videoWidth) { FOL.f = new Follower(video.videoWidth, video.videoHeight); FOL.vw = video.videoWidth; FOL.last = null; }
+  const F = FOL.f; F.load(video);
+  if (F.key) F.step();
+  if (FOL.fresh) {
+    FOL.fresh = false;
+    if (FOL.mind) {
+      F.page = pageBox();
+      const H = poseToH(FOL.M), c = F.corners(H), far = (a, b) => a.reduce((s, q, i) => s + Math.hypot(q[0] - b[i][0], q[1] - b[i][1]), 0) / 4;
+      FOL.still = FOL.last && far(c, FOL.last) < 1.6 ? FOL.still + 1 : 0; FOL.last = c;
+      if (!F.ok) { if (FOL.still >= 3) { F.clear(); F.setKey(H, pageBox()); FOL.off = 0; } }
+      else if (FOL.still >= 3) {
+        const now4 = F.corners(F.H), e = far(c, now4);
+        FOL.off = e > F.w * 0.05 ? FOL.off + 1 : 0;
+        if (FOL.off > 8) { F.clear(); F.setKey(H, pageBox()); FOL.off = 0; }                       // they clearly disagree: start again
+        else if (e > 0.6 && e < F.w * 0.05) {                                                       // gently agree on the exact place
+          const S = F.S, nx = q => [q[0] / S, q[1] / S], b = pageBox(), pg = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]];
+          const G = fit(pg, now4.map((q, i) => nx([q[0] + (c[i][0] - q[0]) * 0.06, q[1] + (c[i][1] - q[1]) * 0.06])), null, true);
+          if (G) { const Hn = mul3([S, 0, 0, 0, S, 0, 0, 0, 1], G), D = mul3(inv3(F.H), Hn); for (const k of F.keys) { const z = mul3(k.H, D); k.H = z.map(v => v / z[8]); } F.H = Hn.map(v => v / Hn[8]); }
+        }
+      }
+    } else { FOL.still = 0; FOL.last = null; }
+  }
+  // once the follower holds on well, the heavy page finder rests: the phone stays quick and cool
+  if (F.ok) { FOL.good = (FOL.good || 0) + 1; if (!FOL.rest && FOL.good > 75 && state === 'alive') { FOL.rest = true; controller.stopProcessVideo(); } }
+  else { FOL.good = 0; if (FOL.rest && F.miss > 4) { FOL.rest = false; FOL.mind = false; FOL.last = null; FOL.still = 0; controller.processVideo(video); } }
+  if (F.ok) { hToPose(F.H, anchorM); tracked = true; lastSeen = now; }
+  else if (!FOL.mind) tracked = false;
+}
 
 /* target px -> anchor-local (MindAR: width = 1 unit, origin at page centre, y up) */
 const scaleT = () => mw / data.target.width;
@@ -1046,7 +1099,7 @@ function smoothAnchor(dt) {
   anchorM.decompose(rP, rQ, rS);
   if (!sInit || !tracked && performance.now() - lastSeen > HOLD_MS) { sP.copy(rP); sQ.copy(rQ); sS.copy(rS); sInit = true; }
   const move = rP.distanceTo(sP) / Math.max(1e-6, rS.x);           // in page widths
-  const a = 1 - Math.exp(-dt * (move > 0.04 ? 30 : 9 + move * 500));
+  const a = 1 - Math.exp(-dt * (move > 0.04 ? 40 : (FOL.f && FOL.f.ok ? 22 : 9) + move * 700));
   sP.lerp(rP, a); sQ.slerp(rQ, a); sS.lerp(rS, a);
   anchorS.compose(sP, sQ, sS);
 }
@@ -1287,6 +1340,7 @@ function animate(now) {
   requestAnimationFrame(animate);
   if (!controller) return;
   const t = now / 1000;
+  follow(now);
   const visible = tracked || (now - lastSeen < HOLD_MS);
   const dt = Math.min(0.1, (now - (animate.last || now)) / 1000); animate.last = now;
   if (state === 'alive') animateBubble(dt);
@@ -1387,6 +1441,7 @@ async function startWith(stream) {
     inkTex.minFilter = THREE.LinearFilter; inkTex.generateMipmaps = false;
   }
   if (controller) controller.stopProcessVideo();
+  FOL.rest = FOL.mind = FOL.fresh = false; FOL.good = 0; FOL.f = null;
   globalThis.__MINDAR_FOVY = FOV_OVERRIDE || (video.videoHeight >= video.videoWidth ? 64 : 50);
   controller = new window.MINDAR.IMAGE.Controller({
     inputWidth: video.videoWidth, inputHeight: video.videoHeight, maxTrack: 1,
@@ -1394,8 +1449,10 @@ async function startWith(stream) {
     onUpdate: d => {
       if (d.type !== 'updateMatrix') return;
       updates++;
-      if (d.worldMatrix) { anchorM.fromArray(d.worldMatrix).multiply(postMatrix); tracked = true; lastSeen = performance.now(); }
-      else tracked = false;
+      FOL.mind = !!d.worldMatrix; FOL.fresh = true;
+      if (d.worldMatrix) FOL.M.fromArray(d.worldMatrix).multiply(postMatrix);
+      if (FOL.f && FOL.f.ok) return;                       // the follower has the page and is steadier
+      tracked = FOL.mind; if (tracked) { anchorM.copy(FOL.M); lastSeen = performance.now(); }
     },
   });
   P.fromArray(controller.getProjectionMatrix());
@@ -1441,7 +1498,7 @@ async function openCamera() {
       if (z !== undefined && z !== one) { await track.applyConstraints({ advanced: [{ zoom: one }] }).catch(() => {}); info.push('set ' + track.getSettings().zoom); }
     }
   } catch (e) { info.push(String(e)); }
-  if (params.get('cam')) {                                        // test only: say which camera this is
+  if (params.get('camlog')) {                                        // test only: say which camera this is
     const st = stream.getVideoTracks()[0].getSettings(), el = document.createElement('div');
     el.style.cssText = 'position:fixed;left:8px;right:8px;top:64px;z-index:99;font:12px/1.4 monospace;color:#fff;background:rgba(0,0,0,.6);padding:8px;border-radius:8px;white-space:pre-wrap;pointer-events:none';
     el.textContent = info.concat(`picture ${st.width}x${st.height}`).join('\n'); document.body.appendChild(el);
@@ -1482,7 +1539,7 @@ async function usePhoto(file) {
 $('photo-btn').addEventListener('click', () => $('file').click());
 $('photo-btn2').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) usePhoto(f); e.target.value = ''; });
-$('again').addEventListener('click', () => { hasTexture = false; HERO.done = HERO.on = false; hideBubble(); if (IS_FEEL) resetFeel(); winterDone = false; kindT = 0; if (kindG) kindG.visible = false; setState('scanning'); });
+$('again').addEventListener('click', () => { hasTexture = false; if (FOL.f) FOL.f.clear(); FOL.still = 0; FOL.last = null; tracked = false; if (FOL.rest) { FOL.rest = FOL.mind = false; controller.processVideo(video); } HERO.done = HERO.on = false; hideBubble(); if (IS_FEEL) resetFeel(); winterDone = false; kindT = 0; if (kindG) kindG.visible = false; setState('scanning'); });
 if (IS_WINTER) {   // gentle snowfall over the camera view
   const sn = $('snow');
   for (let i = 0; i < 40; i++) {
@@ -1572,6 +1629,7 @@ $('share').addEventListener('click', async () => {
 
 /* ---------- test hook (used by automated checks; harmless in production) ---------- */
 window.__ar = {
+  get follower() { return FOL.f; }, get mind() { return FOL.mind; }, get anchorPos() { return anchorS.elements.slice(); },
   get state() { return state; }, get tracked() { return tracked; }, get updates() { return updates; },
   extractPNG() {
     if (!rt) return null;
