@@ -421,8 +421,8 @@ function buildCharacter() {
   patch = new THREE.Mesh(pg, patchMat);
   if (HERO.want) {                                     // premium pages: the whole drawing, dots and numbers leave the paper
     // the paper color is read per grid point, right outside the four edges of the patch, so it meets the real paper without a visible border
-    patchMat.uniforms.uBox = { value: new THREE.Vector4() };
-    patchMat.vertexShader = `varying vec2 vQ; varying vec3 vC; uniform sampler2D uVideo; uniform mat4 uMVP; uniform vec2 uPaper[4]; uniform vec4 uBox;
+    patchMat.uniforms.uBox = { value: new THREE.Vector4() }; patchMat.uniforms.uHole = { value: new THREE.Vector2(0, 0) };
+    patchMat.vertexShader = `varying vec2 vQ; varying vec3 vC; uniform sampler2D uVideo; uniform mat4 uMVP; uniform vec2 uPaper[4]; uniform vec4 uBox; uniform vec2 uHole;
       vec3 cam(vec2 p){ vec4 c = uMVP * vec4(p, 0.0, 1.0); return texture2D(uVideo, clamp(c.xy / c.w * 0.5 + 0.5, 0.002, 0.998)).rgb; }
       vec3 hiOf(vec3 a, vec3 b){ return dot(b, vec3(1.0)) > dot(a, vec3(1.0)) ? b : a; }
       vec3 pap(vec2 p){ vec2 d = sign((uPaper[0] + uPaper[3]) * 0.5 - p) * 0.016; vec3 c = cam(p);
@@ -444,10 +444,12 @@ function buildCharacter() {
         vec2 X = vec2(1.0, 0.0), Y = vec2(0.0, 1.0);
         vec4 l = edge(vec2(uBox.x, p.y), Y, -X, base, p.x - uBox.x), r = edge(vec2(uBox.z, p.y), Y, X, base, uBox.z - p.x),
              t = edge(vec2(p.x, uBox.w), X, Y, base, uBox.w - p.y), b = edge(vec2(p.x, uBox.y), X, -Y, base, p.y - uBox.y);
+        if (uHole.x > 0.0) { b.a *= smoothstep(uHole.x + 0.03, uHole.x + 0.08, uv.x); l.a *= smoothstep(uHole.y + 0.03, uHole.y + 0.08, uv.y); }
         vC = (l.rgb * l.a + r.rgb * r.a + t.rgb * t.a + b.rgb * b.a + base * 2.0) / (l.a + r.a + t.a + b.a + 2.0);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-    patchMat.fragmentShader = `varying vec2 vQ; varying vec3 vC; uniform float uOpacity;
-      void main(){ vec2 e = min(vQ, 1.0 - vQ); gl_FragColor = vec4(vC, uOpacity * smoothstep(0.0, 0.014, min(e.x, e.y))); }`;
+    patchMat.fragmentShader = `varying vec2 vQ; varying vec3 vC; uniform float uOpacity; uniform vec2 uHole;
+      void main(){ vec2 e = min(vQ, 1.0 - vQ); float o = max(smoothstep(uHole.x, uHole.x + 0.014, vQ.x), smoothstep(uHole.y, uHole.y + 0.014, vQ.y));   // the little sample animal in the corner stays
+        gl_FragColor = vec4(vC, uOpacity * smoothstep(0.0, 0.014, min(e.x, e.y)) * (uHole.x > 0.0 ? o : 1.0)); }`;
     coverBox(data.region);
   }
   patch.position.z = 0.0005; patch.renderOrder = 1;
@@ -974,12 +976,12 @@ function kindStep(dt, standAngleNow) {
 }
 
 /* ---------- premium character: a hand-drawn film clip that takes over from the child's cut-out, in the child's colors ---------- */
-const HERO_SET = new Set('abcdefghijklmnopqrstuvwxyz'.split('').map(l => 'abc-' + l));
+const HERO_SET = new Set(['abcdefghijklmnopqrstuvwxyz'.split('').map(l => 'abc-' + l), 'bunny frog flamingo bear crab elephant monkey penguin giraffe cat owl turtle'.split(' ').map(n => 'm-' + n)].flat());
 const HERO = { want: HERO_SET.has(sheetKey), ready: false, on: false, done: false, t: 0, flash: 0 };
 async function loadHero() {
   if (!HERO.want || HERO.video) return;
   try {
-    const base = `hero/${sheetKey.slice(4)}`;
+    const base = `hero/${IS_ABC ? sheetKey.slice(4) : sheetKey}`;
     HERO.meta = await (await fetch(`${base}.json?v=3`)).json();
     const v = HERO.video = document.createElement('video');
     v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
@@ -999,8 +1001,9 @@ function coverBox([rx0, ry0, rx1, ry1]) {
 }
 function buildHero() {
   if (HERO.meta.cover) coverBox(HERO.meta.cover[paperSize]);
+  if (HERO.meta.hole) patchMat.uniforms.uHole.value.set(...HERO.meta.hole[paperSize]);
   const m = HERO.meta, drawH = (data.base[1] - data.top[1]) * scaleT() / mw, drawW = (data.region[2] - data.region[0] - 24) * scaleT() / mw,
-    k = Math.sqrt((drawH / m.bodyH) * (drawW / m.bodyW)) * 1.1;   // as big as the drawing, whatever its shape
+    k = m.move ? Math.min(drawH / m.bodyH * 0.97, 0.62 / m.bodyW) : Math.sqrt((drawH / m.bodyH) * (drawW / m.bodyW)) * 1.1;   // as big as the drawing, whatever its shape
   const tex = new THREE.VideoTexture(HERO.video); tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = false;
   const V = a => new THREE.Vector3(a[0] / 255, a[1] / 255, a[2] / 255);
   HERO.mat = new THREE.ShaderMaterial({
@@ -1075,7 +1078,41 @@ function roomLight(dt) {
   }
   HERO.mat.uniforms.uLight.value.lerp(LIGHT.to, Math.min(1, dt * 3));
 }
+/* Move Like the Animals: the clip repeats the move without a break. Five moves are counted, then it's the child's turn, and round again */
+const MOVE_TEXT = { bunny: ['Hop like a bunny!', 'Your turn: 5 bunny hops!'], frog: ['Jump like a frog!', 'Your turn: 5 big jumps!'], flamingo: ['Balance like a flamingo!', 'Now try the other leg!'],
+  bear: ['Walk like a bear!', 'Your turn: 5 bear steps!'], crab: ['Walk like a crab!', 'Your turn: 5 sideways steps!'], elephant: ['Stomp like an elephant!', 'Your turn: 5 big stomps!'],
+  monkey: ['Climb like a monkey!', 'Your turn: climb 5 times!'], penguin: ['Waddle like a penguin!', 'Your turn: 5 waddle steps!'], giraffe: ['Stretch tall like a giraffe!', 'Your turn: reach up high 5 times!'],
+  cat: ['Stretch like a cat!', 'Your turn: 5 slow stretches!'], owl: ['Flap like an owl!', 'Your turn: 5 big flaps!'], turtle: ['Walk slowly like a turtle!', 'Your turn: 5 slow, slow steps!'] };
+const MSHOW = { rounds: 0, last: 0, title: null, num: null, titles: [], nums: [] };
+function moveCard(text, w, h, size, pill) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  const font = z => `800 ${z}px Gluten, "Chalkboard SE", "Comic Sans MS", cursive`; g.font = font(size);
+  while (g.measureText(text).width > w - 110 && size > 30) { size -= 3; g.font = font(size); }
+  if (pill) { const bw = g.measureText(text).width + 90; g.fillStyle = '#fffcf6'; g.strokeStyle = '#3E9B6A'; g.lineWidth = 8; g.beginPath(); g.roundRect((w - bw) / 2, 8, bw, h - 16, (h - 16) / 2); g.fill(); g.stroke(); g.fillStyle = '#3E9B6A'; g.fillText(text, w / 2, h / 2 + 6); }
+  else { g.strokeStyle = '#fffcf6'; g.lineWidth = 26; g.strokeText(text, w / 2, h / 2 + 8); g.fillStyle = '#ff8a3d'; g.fillText(text, w / 2, h / 2 + 8); }
+  return new THREE.CanvasTexture(c);
+}
+function buildMoveShow() {
+  const T = MOVE_TEXT[sheetKey.slice(2)], sprite = () => { const p = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false })); p.visible = false; anchor.add(p); return p; };
+  MSHOW.title = sprite(); MSHOW.title.renderOrder = 16; MSHOW.num = sprite(); MSHOW.num.renderOrder = 17;
+  const low = toLocal(620, data.target.height * 0.865), side = toLocal(data.target.width * 0.865, data.target.height * 0.24);
+  MSHOW.title.position.set(0, low.y, 0.03); MSHOW.title.scale.set(0.84, 0.84 * 130 / 900, 1);
+  MSHOW.num.position.set(side.x, side.y, 0.05);
+  (document.fonts && document.fonts.load ? document.fonts.load('800 80px Gluten').catch(() => {}) : Promise.resolve()).then(() => {
+    MSHOW.titles = T.map(x => moveCard(x, 900, 130, 74, true)); MSHOW.nums = [1, 2, 3, 4, 5].map(k => moveCard(String(k), 256, 256, 200, false)); });
+}
+function stepMoveShow() {
+  if (!MSHOW.title) buildMoveShow();
+  if (!MSHOW.titles.length) return;
+  const m = HERO.meta.move, t = HERO.video.currentTime, each = m.dur / m.counts;
+  if (t < MSHOW.last - 0.3) MSHOW.rounds++; MSHOW.last = t;
+  const at = MSHOW.rounds * m.counts + Math.min(m.counts - 1e-4, t / each), k = Math.floor(at) % 10, age = (at % 1) * each;
+  const tm = MSHOW.title.material, tex = MSHOW.titles[k < 5 ? 0 : 1]; if (tm.map !== tex) { tm.map = tex; tm.needsUpdate = true; } MSHOW.title.visible = true;
+  MSHOW.num.visible = k < 5;
+  if (k < 5) { const nm = MSHOW.num.material; if (nm.map !== MSHOW.nums[k]) { nm.map = MSHOW.nums[k]; nm.needsUpdate = true; } MSHOW.num.scale.setScalar(0.2 * (1 + 0.28 * Math.max(0, 1 - age / 0.25))); }
+}
 function heroSwap() {
+  MSHOW.rounds = 0; MSHOW.last = 0;
   HERO.on = HERO.done = true; HERO.t = 0; HERO.flash = 1;
   HERO.video.currentTime = 0; HERO.video.play().catch(() => {});
   for (const q of HERO.stars) { const a = Math.random() * 6.283, sp = 0.25 + Math.random() * 0.75;
@@ -1319,6 +1356,7 @@ function stepToon(dt, t) {
     else if (IS_WINTER && !winterDone && !hanging) { winterDone = true; TOON.act = { name: WIN_ACT[sheetKey] || 'hop', t: 0 }; }
     else if (data.count && !countDone && !hanging) { countDone = true; TOON.act = { name: 'count', t: 0 }; }
     else if (HERO.want && HERO.mesh && !HERO.done) { if (TOON.rest <= 0.2 && TOON.stand > 0.9) TOON.act = { name: 'morph', t: 0 }; }
+    else if (HERO.on && IS_KIND) { TOON.sT = TOON.kT = TOON.rT = 0; TOON.joy = false; }
     else if (HERO.on) {        // the clip does the acting: only the letter show comes round now and then
       if (LFX.built && LFX.t < 0 && TOON.rest <= 0) { TOON.rest = letterNext++ ? 9 : 5; startLetterShow(); }
     }
@@ -1376,7 +1414,7 @@ function animate(now) {
   const dt = Math.min(0.1, (now - (animate.last || now)) / 1000); animate.last = now;
   if (state === 'alive') animateBubble(dt);
 
-  if (state === 'scanning' && tracked) { setState(hasTexture ? 'alive' : 'capturing'); if (IS_KIND && kindG && state === 'alive') kindG.visible = true; }
+  if (state === 'scanning' && tracked) { setState(hasTexture ? 'alive' : 'capturing'); if (IS_KIND && kindG && !HERO.on && state === 'alive') kindG.visible = true; }
   if (state === 'capturing') {
     if (!tracked) { setState('scanning'); }
     else { extract(); if (now - stateT > 1300 && (!HERO.want || HERO.ready || now - stateT > 5000)) { hasTexture = true; finalizeCutout(); if (HERO.mat) heroColors(); else HERO.pick = true; setState('alive'); if (IS_KIND) kindShow(); if (NAME_READING) readName(); } }
@@ -1403,7 +1441,8 @@ function animate(now) {
     root.scale.setScalar(1.07);
     root.rotation.y = (HERO.on ? 0.1 : 0.28) * Math.sin(t * 0.9) * Math.min(1, TOON.stand);   // a slow turn shows off the thickness
     root.visible = true; shadow.visible = true;
-    if (IS_KIND) { root.visible = false; shadow.visible = false; kindStep(dt * 0.9, Math.min(1.35, standAngle * Math.min(1, TOON.stand) + 0.15)); }
+    if (IS_KIND && HERO.on) { if (kindG) kindG.visible = false; stepMoveShow(); }
+    else if (IS_KIND) { root.visible = false; shadow.visible = false; kindStep(dt * 0.9, Math.min(1.35, standAngle * Math.min(1, TOON.stand) + 0.15)); }
     patchMat.uniforms.uOpacity.value = HERO.on ? 1 : Math.min(0.96, popT * 2);
     const d = Math.min(1, Math.max(0, popT - 0.4) / 0.6), beat = t * SLOW * 2 * Math.PI * 1.15;
     const busy = TOON.act ? 0.45 : 1;   // parts calm down while the body performs, then flop on landings
