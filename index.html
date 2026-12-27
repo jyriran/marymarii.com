@@ -17,6 +17,8 @@
 <meta property="og:image" content="https://marymarii.com/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="fonts/gluten-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add("js")</script>
 <style>
 @font-face { font-family: "Gluten"; src: url(fonts/gluten-latin-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
@@ -363,9 +365,12 @@ footer .legal{display:flex;flex-wrap:wrap;gap:6px 18px}footer .legal a{color:inh
 .free-card p { color: var(--muted); margin: 6px 0 14px; font-size: .95rem; }
 .free-dl { display: flex; flex-wrap: wrap; gap: 10px; }
 .free-dl .btn { padding: 10px 18px; font-size: .95rem; }
-.free-get { text-align: center; margin-top: 30px; }
-.free-get .btn { font-size: 1.1rem; padding: 16px 34px; }
-.free-get p { color: var(--muted); margin-top: 10px; font-size: .95rem; }
+#free { scroll-margin-top: 84px; padding-top: 28px; }
+.free-top { max-width: 640px; margin: 0 auto; text-align: center; }
+.free-top .lede { margin: 12px auto 18px; }
+.free-top .btn { font-size: 1.1rem; padding: 16px 34px; }
+.free-top .free-note { color: var(--muted); font-size: .92rem; margin: 12px auto 0; max-width: 34em; }
+@media (max-width:860px) { #free { scroll-margin-top: 58px; padding-top: 34px; } .free-top .lede { font-size: 1.05rem; line-height: 1.45; } }
 .free-more { text-align: center; margin-top: 26px; color: var(--muted); }
 .free-more a, .pz-free { color: var(--red); font-weight: 700; }
 .pz-free { font-size: 16px; }
@@ -450,7 +455,8 @@ footer .legal{display:flex;flex-wrap:wrap;gap:6px 18px}footer .legal a{color:inh
 
 /* free pages pop-up */
 .fp-back{position:fixed;inset:0;background:rgba(28,37,65,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:2147483000}
-.fp-back.open{display:flex}
+.fp-back.open{display:flex}.fp-back{overflow-y:auto;overscroll-behavior:contain}.fp{margin:auto}
+@media (max-width:640px){.fp-back{align-items:flex-start;padding:12px}.fp{margin:0 auto}}
 .fp{position:relative;background:#fff;border-radius:26px;display:flex;max-width:760px;width:100%;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:fpIn .25s ease-out}
 @keyframes fpIn{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.fp{animation:none}}
@@ -520,9 +526,9 @@ footer .legal{display:flex;flex-wrap:wrap;gap:6px 18px}footer .legal a{color:inh
     <p class="pz-long">Your child connects the dots and colors the page, with you beside them. Then you hold up your phone, and the animal they colored jumps off the paper and dances, in their own colors. You get to see their face when it happens. <b>No app, no sign-up.</b></p><p class="pz-short">They color it. You scan it. You both watch it come alive. <b>No app needed.</b></p>
    </div>
    <div class="pz-fan">
-    <img class="pz-paper" src="img/pencil/abcbw.jpg" alt="" width="827" height="1170" style="--r:-12deg;translate:-95% -50%">
-    <img class="pz-paper" src="img/pencil/xmas.jpg" alt="" width="827" height="1170" style="--r:9deg;translate:-5% -52%">
-    <img class="pz-paper" src="img/pencil/mk_color_A.jpg" alt="Three printable dot-to-dot pages on a table" width="827" height="1170" style="--r:-2deg;translate:-50% -48%">
+    <img class="pz-paper" src="img/pencil/abcbw.jpg" srcset="img/pencil/abcbw-480.webp 480w, img/pencil/abcbw.jpg 827w" sizes="(max-width:720px) 240px, 380px" alt="" width="827" height="1170" style="--r:-12deg;translate:-95% -50%">
+    <img class="pz-paper" fetchpriority="high" src="img/pencil/xmas.jpg" srcset="img/pencil/xmas-480.webp 480w, img/pencil/xmas.jpg 827w" sizes="(max-width:720px) 240px, 380px" alt="" width="827" height="1170" style="--r:9deg;translate:-5% -52%">
+    <img class="pz-paper" src="img/pencil/mk_color_A.jpg" srcset="img/pencil/mk_color_A-480.webp 480w, img/pencil/mk_color_A.jpg 827w" sizes="(max-width:720px) 240px, 380px" alt="Three printable dot-to-dot pages on a table" width="827" height="1170" style="--r:-2deg;translate:-50% -48%">
     <figure class="pz-phone"><video src="img/video/real-scan-narwhal-2.mp4" poster="img/video/real-scan-narwhal-2.jpg" autoplay muted loop playsinline preload="metadata" aria-label="A real phone scanning a colored narwhal page; the narwhal comes alive and writes the letter N"></video><figcaption>Real phone · real page</figcaption></figure>
    </div>
    <div class="hero-actions"><a class="btn primary" href="shop/learning-bundle/">Get 46 pages · €4.00</a><a class="btn" href="shop/">See all packs</a></div>
@@ -586,9 +592,11 @@ footer .legal{display:flex;flex-wrap:wrap;gap:6px 18px}footer .legal a{color:inh
   </section>
 
   <section class="wrap section free" id="free" aria-labelledby="free-title">
-    <div class="section-head">
-      <h2 id="free-title">Try a free page</h2>
-      <p class="lede">Print one page tonight, let your child connect the dots and color it in, then scan the QR code and watch it come alive. Pop in your email and the download starts straight away.</p>
+    <div class="free-top">
+      <h2 id="free-title">Get two free pages</h2>
+      <p class="lede">A is for Alligator and Hedgehog. Print them at home, color together, then scan the page to see it move.</p>
+      <a class="btn primary" id="freeBtn" href="#get-free" data-free-open aria-haspopup="dialog">Email me both pages</a>
+      <p class="free-note">We email you both PDFs, and the download links also show here right away. Offers are optional. You need a printer.</p>
     </div>
     <div class="free-cards">
       <article class="free-card rv">
@@ -600,7 +608,6 @@ footer .legal{display:flex;flex-wrap:wrap;gap:6px 18px}footer .legal a{color:inh
         <div><h3>A is for Alligator</h3><p>From the ABC sets · trace the letter, 36 dots · ages 3–6</p></div>
       </article>
     </div>
-    <div class="free-get rv"><a class="btn primary" href="#get-free" data-free-open>Get the free pages</a><p>Pop in your email and the pages land in your inbox, ready to print.</p></div>
     <p class="free-more rv">Like it? The <a href="shop/christmas/">Christmas pack</a> has 15 pages and the <a href="shop/learning-bundle/">ABC + Numbers bundle</a> has all 26 letters.</p>
   </section>
 
@@ -655,7 +662,7 @@ footer .legal{display:flex;flex-wrap:wrap;gap:6px 18px}footer .legal a{color:inh
     <div class="who">
       <article class="rv pop" style="--d:0"><h3>Parents</h3><p>Print a page while dinner's cooking, or a whole stack for a long car ride. Print as many copies as you like for your own family.</p></article>
       <article class="rv pop" style="--d:1"><h3>Grandparents</h3><p>A quiet activity to do together at the table, with a little surprise at the end when the picture comes alive.</p></article>
-      <article class="rv pop" style="--d:2"><h3>Teachers &amp; homeschoolers</h3><p>Counting practice up to 73, pencil control and a reward at the end. Email us at info@marymarii.com about using the sheets in a classroom.</p></article>
+      <article class="rv pop" style="--d:2"><h3>Teachers &amp; homeschoolers</h3><p>Counting practice up to 73, pencil control and a reward at the end. You can print them for your own classroom or homeschool group.</p></article>
     </div>
   </section>
 
@@ -700,7 +707,7 @@ footer .legal{display:flex;flex-wrap:wrap;gap:6px 18px}footer .legal a{color:inh
       <details><summary>Do I need a color printer?</summary><p>No. Every page is designed for black-and-white printing. The colors come from your child. There's one optional "color ideas" page at the end that looks best in color.</p></details>
       <details><summary>How should I print them?</summary><p>Print at 100% or "Actual size" so the QR code and the page print at the right size. Plain white paper works fine.</p></details>
       <details><summary>Does the camera save any photos?</summary><p>No. Everything happens on your phone, and nothing is uploaded or saved anywhere. Photos are only saved if you tap the Photo button yourself.</p></details>
-      <details><summary>Can I use them in my classroom?</summary><p>Yes, please email us at info@marymarii.com first and we'll sort out classroom use for your group.</p></details>
+      <details><summary>Can I use them in my classroom?</summary><p>Yes. You can print them for your own classroom or homeschool group. For a whole school, email us at info@marymarii.com.</p></details>
       <details><summary>Who makes the pictures?</summary><p>MaryMariiArt designs every bundle. Some illustrations are made with the help of AI tools, and each product page says so.</p></details>
     </div>
   </section>
@@ -959,9 +966,9 @@ else if(/etsy\.com/i.test(h)){var m=h.match(/listing\/(\d+)/);window.goatcounter
         <span class="fp-tag">2 free pages</span>
         <h2 id="fp-title">Where should we send your free pages?</h2>
         <p>Hedgehog + A is for Alligator. Connect the dots, color, then scan and watch them come alive.</p>
-        <input type="email" name="email" placeholder="Your email address" autocomplete="email" required aria-label="Your email address">
-        <button class="fp-btn" type="submit">Send me the free pages</button>
-        <p class="fp-err" role="alert">Please check your email address and try again.</p>
+        <input type="email" name="email" placeholder="Your email address" autocomplete="email" inputmode="email" required aria-label="Your email address" aria-describedby="fp-err">
+        <button class="fp-btn" type="submit">Email me both pages</button>
+        <p class="fp-err" id="fp-err" role="alert"></p>
         <label><input type="checkbox" name="optin"> Yes, also email me new free pages and offers, like a welcome discount. Unsubscribe any time.</label>
         <p class="fp-small">We only use your email for this. Sent with MailerLite.</p>
       </form>
@@ -970,7 +977,7 @@ else if(/etsy\.com/i.test(h)){var m=h.match(/listing\/(\d+)/);window.goatcounter
         <h2>Check your inbox 📬</h2>
         <p>Your free pages are on their way. Can't wait? Download them right here:</p>
         <div class="fp-dl"><a href="free/MaryMarii-free-page-hedgehog-A4.pdf" download>Hedgehog A4</a><a href="free/MaryMarii-free-page-hedgehog-Letter.pdf" download>Hedgehog Letter</a><a href="free/MaryMarii-free-page-A-alligator-A4.pdf" download>Alligator A4</a><a href="free/MaryMarii-free-page-A-alligator-Letter.pdf" download>Alligator Letter</a></div>
-        <div class="fp-next"><p><b>Christmas break coming up? 🎄</b> Our Christmas packs work the same way. Nothing ships: print them tonight.</p><a class="fp-shop" href="shop/#holidays">See the Christmas packs</a></div>
+        <div class="fp-next"><p><b>Want more like these?</b> The Learning Bundle has every letter A to Z and the numbers 1 to 20.</p><a class="fp-shop" href="shop/learning-bundle/">See the Learning Bundle</a></div>
       </div>
     </div>
   </div>
@@ -980,25 +987,35 @@ else if(/etsy\.com/i.test(h)){var m=h.match(/listing\/(\d+)/);window.goatcounter
   var URL='https://assets.mailerlite.com/jsonp/2853616/forms/206221804399756473/subscribe';
   var back=document.getElementById('get-free'); if(!back) return;
   var form=back.querySelector('.fp-form'), done=back.querySelector('.fp-done'), err=back.querySelector('.fp-err'), btn=back.querySelector('.fp-btn'), last=null;
-  function open(e){ if(e) e.preventDefault(); last=document.activeElement; back.classList.add('open'); setTimeout(function(){ var i=back.querySelector('input[type=email]'); if(i) i.focus(); },50); }
-  function close(){ back.classList.remove('open'); if(last&&last.focus) last.focus(); }
-  document.addEventListener('click', function(e){ var a=e.target.closest&&e.target.closest('[data-free-open]'); if(a) open(e); });
+  var MSG={bad:"That doesn't look like a full email address. Please check it, for example name@mail.com.",fail:"We couldn't send the pages just now. Please check your connection and try again."};
+  var input=back.querySelector('input[type=email]'), label=btn.textContent, pushed=false;
+  function isOpen(){ return back.classList.contains('open'); }
+  function event(n){ if(window.mmTrack) mmTrack(n,{content_name:'free-pages'}); }
+  function show(from){ if(isOpen()) return; last=from||document.getElementById('freeBtn'); back.classList.add('open'); document.documentElement.style.overflow='hidden'; setTimeout(function(){ (done.style.display==='block'?back.querySelector('.fp-x'):input).focus(); },50); event('FreeFormOpen'); }
+  function hide(){ if(!isOpen()) return; back.classList.remove('open'); document.documentElement.style.overflow=''; var l=last; if(l&&l.focus){ l.focus({preventScroll:true}); setTimeout(function(){ if(!isOpen()&&document.activeElement===document.body) l.focus({preventScroll:true}); },120); } }
+  // the phone's Back button closes the form instead of leaving the page
+  function open(e,from){ e.preventDefault(); if(isOpen()) return; history.pushState({fp:1},'','#get-free'); pushed=true; show(from); }
+  function close(){ if(pushed){ pushed=false; history.back(); } else history.replaceState(null,'',location.pathname+location.search); hide(); }
+  addEventListener('popstate',function(){ if(location.hash==='#get-free') show(); else { pushed=false; hide(); } });
+  document.addEventListener('click', function(e){ var a=e.target.closest&&e.target.closest('[data-free-open]'); if(a) open(e,a); });
   back.querySelector('.fp-x').addEventListener('click', close);
   back.addEventListener('click', function(e){ if(e.target===back) close(); });
-  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && back.classList.contains('open')) close(); });
-  if(location.hash==='#get-free') open();
+  document.addEventListener('keydown', function(e){ if(!isOpen()) return; if(e.key==='Escape') close();
+    if(e.key==='Tab'){ var f=[].filter.call(back.querySelectorAll('a[href],button,input'),function(x){return x.offsetParent;}), a=f[0], z=f[f.length-1]; if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } } });
+  if(location.hash==='#get-free') show();
+  function error(t){ err.textContent=t; err.style.display=t?'block':'none'; if(t){ input.setAttribute('aria-invalid','true'); input.focus(); } else input.removeAttribute('aria-invalid'); }
   form.addEventListener('submit', function(e){
     e.preventDefault();
     var email=form.email.value.trim();
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ err.style.display='block'; return; }
-    err.style.display='none'; btn.disabled=true; btn.textContent='Sending…';
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ error(MSG.bad); return; }
+    error(''); btn.disabled=true; btn.textContent='Sending…';
     var fd=new FormData(); fd.append('fields[email]',email); if(form.optin.checked) fd.append('gdpr[]','Email'); fd.append('ml-submit','1'); fd.append('anticsrf','true');
-    function ok(){ form.style.display='none'; done.style.display='block'; if(window.fbq) fbq('track','Lead',{content_name:'free-pages'}); if(window.goatcounter&&goatcounter.count) goatcounter.count({path:'free-pages-signup',title:'Free pages signup',event:true}); }
-    fetch(URL,{method:'POST',body:fd}).then(function(r){ return r.json().catch(function(){ return {success:r.ok}; }); }).then(function(j){
-      if(j && j.success===false){ throw new Error('ml'); } ok();
-    }).catch(function(){
-      fetch(URL,{method:'POST',body:fd,mode:'no-cors'}).then(ok).catch(function(){ btn.disabled=false; btn.textContent='Send me the free pages'; err.textContent='Something went wrong. Please try again in a moment.'; err.style.display='block'; });
-    });
+    function ok(){ form.style.display='none'; done.style.display='block'; back.querySelector('.fp-dl a').focus(); if(window.fbq) fbq('track','Lead',{content_name:'free-pages'}); if(window.goatcounter&&goatcounter.count) goatcounter.count({path:'free-pages-signup',title:'Free pages signup',event:true}); }
+    // only say "on their way" when MailerLite really accepted the address
+    fetch(URL,{method:'POST',body:fd}).then(function(r){ return r.json(); }).then(function(j){
+      if(j && j.success){ ok(); return; }
+      btn.disabled=false; btn.textContent=label; error(j&&j.errors&&j.errors.fields&&j.errors.fields.email?MSG.bad:MSG.fail);
+    }).catch(function(){ btn.disabled=false; btn.textContent=label; error(MSG.fail); });
   });
 })();
 </script>

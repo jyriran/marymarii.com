@@ -12,18 +12,28 @@
       t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
     fbq('init', PIXEL);
     fbq('track', 'PageView');
+    var pr = document.querySelector('[data-eur]'), b = document.querySelector('.buy [data-product]');
+    if (pr && b) fbq('track', 'ViewContent', { content_ids: [b.dataset.product], content_type: 'product', value: parseFloat(pr.dataset.eur), currency: 'EUR' });
   }
 
-  // Buy clicks and free page downloads, only once the pixel is allowed
+  // Our own events. Meta gets them only after a Yes; GoatCounter counts without cookies.
+  // Never pass an email address or any form text in here.
+  window.mmTrack = function (name, data) {
+    if (window.fbq) fbq('trackCustom', name, data || {});
+    if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'event/' + name + ((data && data.content_name) ? '/' + data.content_name : ''), title: name, event: true });
+  };
+
+  // A Buy click is only a click: Payhip itself reports InitiateCheckout and Purchase with the same pixel,
+  // so sending InitiateCheckout from here too would count it twice.
   document.addEventListener('click', function (e) {
-    if (!window.fbq) return;
-    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
-    var h = a.getAttribute('href') || '';
-    if (/payhip\.com\/b\//.test(h)) {
-      var m = (a.textContent || '').match(/€\s?(\d+(?:\.\d+)?)/);
-      fbq('track', 'InitiateCheckout', m ? { value: parseFloat(m[1]), currency: 'EUR' } : {});
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a || !window.fbq) return;
+    var h = a.getAttribute('href') || '', m = h.match(/payhip\.com\/b\/(\w+)/);
+    if (m) {
+      var pr = (a.textContent || '').match(/€\s?\d+(?:\.\d+)?/g), page = document.querySelector('[data-eur]');
+      var v = pr ? parseFloat(pr[pr.length - 1].replace(/[^\d.]/g, '')) : page ? parseFloat(page.dataset.eur) : 0;   // the last price is the one they pay, not the crossed-out one
+      fbq('trackCustom', 'BuyClick', v ? { content_ids: [m[1]], value: v, currency: 'EUR' } : { content_ids: [m[1]] });
     } else if (/\.pdf($|\?)/i.test(h) && !/gift-card/i.test(h)) {
-      fbq('track', 'Lead', { content_name: h.split('/').pop() });
+      fbq('trackCustom', 'DownloadClick', { content_name: h.split('/').pop() });   // the sign-up itself is the Lead
     }
   }, true);
 
@@ -52,6 +62,7 @@
       d.style.bottom = (innerHeight - top + 10) + 'px';
     }
     place(); setTimeout(place, 600); addEventListener('resize', place); addEventListener('scroll', place, { passive: true });
+    addEventListener('mm-bar', function () { setTimeout(place, 340); });
   }
 
   window.mmConsent = function () { set(''); bar(); };

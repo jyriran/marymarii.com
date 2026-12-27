@@ -93,8 +93,8 @@ section{padding:88px 0}
 .sale{margin:12px 0 0;font-weight:700;color:#C2381F}.btn s,.bar s,.buy s,.meta s{opacity:.7;font-weight:400;margin-right:4px}
 .buy .btn,.bar .btn,.payhip-buy-button{background:#FF5A3C!important;color:#fff!important;border:0;box-shadow:none}
 .payhip-buy-button:hover{background:#F04A2C!important}
-@media (min-width:861px){.bar{display:flex!important;position:fixed;right:28px;bottom:28px;z-index:9;transform:translateY(180%);transition:transform .3s ease}.bar.on{transform:none}.bar span{display:none}.bar .btn{font-size:18px;padding:15px 28px 12px;animation:mmbeat 2.8s ease-in-out 1s infinite}}
-@media (min-width:861px) and (prefers-reduced-motion:reduce){.bar .btn{animation:none}.bar{transition:none}}
+@media (min-width:861px){.bar{display:flex!important;position:fixed;right:28px;bottom:28px;z-index:9;}.bar span{display:none}.bar .btn{font-size:18px;padding:15px 28px 12px;animation:mmbeat 2.8s ease-in-out 1s infinite}}
+@media (min-width:861px) and (prefers-reduced-motion:reduce){.bar .btn{animation:none}}
 .buy .btn:hover,.bar .btn:hover{background:#F04A2C}
 @keyframes mmbeat{0%,100%{box-shadow:0 0 0 0 rgba(255,90,60,0)}50%{box-shadow:0 0 14px 5px rgba(255,90,60,.69)}}
 .bar .btn{animation:mmbeat 2.8s ease-in-out 1s infinite}
@@ -107,6 +107,10 @@ section{padding:88px 0}
 footer{border-top:1px solid var(--line);padding:32px 0 110px;font-size:15px;color:var(--muted)}
 footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
 .bar{display:none}
+.bar,.st-bar{transform:translateY(180%);visibility:hidden;transition:transform .3s ease,visibility 0s .3s}.bar.on,.st-bar.on{transform:none;visibility:visible;transition:transform .3s ease}
+@media (prefers-reduced-motion:reduce){.bar,.st-bar,.bar.on,.st-bar.on{transition:none}}
+@media (min-width:861px) and (max-height:820px){.hero{padding-top:24px;align-items:start}.hero h1{font-size:clamp(40px,4.6vw,60px)}.hero .lead,.hero .quick{font-size:18px;margin-top:14px}.hero .buy{margin-top:20px}.hero .grp{margin-bottom:8px}.adv{max-width:360px}}
+.facts{font-size:16px;line-height:1.45;margin:14px 0 0;color:var(--muted)}.facts strong{display:block;color:var(--ink)}
 @media (max-width:860px){.hero,.two{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.nav{height:64px}.nav img{height:32px}.nav nav{display:flex;align-items:center;white-space:nowrap}.nav nav a{margin-left:12px;font-size:14px}.nav nav a.shop{padding:7px 14px 6px}.show{min-height:0;padding:8px 10px 24px}.show .pg{width:56%}.phone{width:42%;margin-left:-48px}.hero{padding-top:28px;gap:20px}
 .hero .media{order:-1}.show{min-height:0;padding:0 10px 4px}.note{display:none}
 .lead{font-size:18px;margin-top:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -116,7 +120,12 @@ main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{or
 .bar span{display:flex;flex-direction:column;min-width:0;line-height:1.25}.bar b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar small{font-size:13px;color:var(--muted)}.bar .btn{white-space:nowrap;flex-shrink:0;padding:9px 18px 6px;font-size:16px}
 .grid{grid-template-columns:repeat(2,1fr);gap:14px}
 .hero .media{order:-1}.show .pg{width:40%;height:auto}.phone{width:54%;margin-left:-48px}
-.quick+.lead{display:none}}
+.quick+.lead{display:none}
+.hero{padding-top:12px;gap:12px}.hero .grp{display:none}
+.show{padding:0 10px}.phone{width:calc(clamp(170px,29svh,300px)*.5);padding:7px;border-radius:26px;margin:0 0 0 -34px}.phone video{border-radius:20px}.show .pg{width:calc(clamp(170px,29svh,300px)*.46)}
+.adv{width:calc(clamp(170px,29svh,300px)*.8)}.snd{right:8px;bottom:8px;padding:8px 11px;font-size:13px}.adnote{font-size:12px;line-height:1.35;margin-top:6px}
+.hook{font-size:20px;margin:0 0 4px}.hero h1{font-size:clamp(32px,9.2vw,40px)}.lead,.quick{font-size:17px;line-height:1.4;margin-top:10px}.buy{margin-top:14px;gap:10px 16px}
+#free-taster{scroll-margin-top:0}section.free{padding:40px 0 56px}}
 @media (max-width:370px){.nav nav a[href$="#how"]{display:none}}
 .grid.short figure:nth-child(n+13){display:none}.gmore{text-align:center;margin:26px 0 0}.btn.ghost{background:#fff;color:var(--ink)!important;border:2px solid var(--ink);padding:12px 26px;cursor:pointer}
 .local{font-size:15px;color:var(--ink);font-weight:700;margin:14px 0 0}
@@ -138,13 +147,12 @@ main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{or
       <p class="lead">Get the wiggles out. Your child connects the dots and colors the animal, then scans the page: the animal shows its move, hops, stomps or waddles, and counts to 5 so your child can do it too. A screen moment that gets kids moving, not sitting.</p>
       <div class="buy"><a class="btn payhip-buy-button" data-theme="none" data-product="4Ul9M" href="https://payhip.com/b/4Ul9M">Buy for <s>€4.99</s> €2.99</a><a class="link" href="#inside">See inside first ↓</a></div>
       <p class="sale">40% off until 10 Jan</p>
+      <p class="facts"><strong>16 printable pages • A4 and US Letter • ages 3–8</strong> You need a printer. A grown-up uses a phone for the magic.</p>
       <p class="meta tl">Not sure yet? <a href="#free-taster">Try two pages free first ↓</a></p>
       <p class="local" data-eur="2.99" hidden></p>
       <p class="guar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF5A3C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg><span><strong>The magic works, or your money back.</strong> If a page doesn't come alive on your phone, email us and we'll refund you in full. <a href="../../terms/">Terms</a></span></p>
       <p class="safe"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path fill="currentColor" d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg>Secure checkout with card or PayPal. Your download link appears right after paying and is emailed to you.</p>
-      <p class="meta">Instant download: 16 pages, A4 and US Letter, ages 3–8.</p>
       <ul class="ticks"><li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF5A3C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>No app, no account</li><li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF5A3C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Print at home, as often as you like</li><li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF5A3C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>Works with any phone camera</li></ul>
-      <p class="meta">Giving it as a gift? <a href="../../free/MaryMarii-gift-cards-A4.pdf">Print a free gift card</a> (<a href="../../free/MaryMarii-gift-cards-Letter.pdf">US Letter</a>).</p>
     </div>
     <div class="media">
       <div class="show"><img class="pg" src="../../img/shop/move-p4.jpg" alt="" width="330" height="467"><div class="phone"><video src="../../img/video/move-frog.mp4" poster="../../img/video/move-frog.jpg" autoplay muted loop playsinline aria-label="Sample video: Animation of the Jumping Frog move that plays in the magic camera when the page is scanned."></video></div></div><p class="note">Animation of the Jumping Frog move that plays in the magic camera when the page is scanned.</p>
@@ -165,16 +173,17 @@ main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{or
 
   <div class="wrap after"><div class="two">
     <div><h3>What you get</h3><ul><li>12 animal move pages: bunny hop, frog jump, flamingo balance, bear walk, crab walk, elephant stomp, monkey climb, penguin waddle, giraffe stretch, cat stretch, owl flap and turtle walk</li><li>On every page: a dot-to-dot animal (30 to 38 dots), how to do the move, 5 circles to color as you count, and a QR code for the magic camera</li><li>Two cut-out move dice and a Super Mover certificate</li><li>A how-it-works page with safety tips for grown-ups</li><li>2 PDF files: A4 and US Letter</li><li>Made for black-and-white printers</li></ul></div>
-    <div><h3>Good to know</h3><ul><li>Digital download, nothing is shipped. Your download link appears right after paying and is also emailed to you.</li><li>For personal and classroom use. Please don't share or resell the files.</li><li>The magic camera runs in the phone's browser. Nothing is saved or sent.</li></ul></div>
+    <div><h3>Good to know</h3><ul><li>Digital download, nothing is shipped. Your download link appears right after paying and is also emailed to you.</li><li>You can print it for your own family, and for your own classroom or homeschool group. Please don't share, resell or upload the files.</li><li>The magic camera runs in the phone's browser. Nothing is saved or sent.</li><li>Giving it as a gift? Print a free gift card: <a href="../../free/MaryMarii-gift-cards-A4.pdf">A4</a> or <a href="../../free/MaryMarii-gift-cards-Letter.pdf">US Letter</a>.</li></ul></div>
   </div></div>
 
   <section class="free" id="free-taster" style="margin-top:88px"><div class="wrap">
     <div class="ft-copy"><h2>Not sure yet? Try two pages free.</h2><p>Print them tonight, color them together and scan them. See the magic before you buy.</p></div>
     <div class="ft-box">
       <form class="ft-form" novalidate>
-        <input type="email" name="email" placeholder="Your email address" autocomplete="email" required aria-label="Your email address">
-        <button class="btn ft-btn" type="submit">Send me the free pages</button>
-        <p class="ft-err" role="alert">Please check your email address and try again.</p>
+        <input type="email" name="email" placeholder="Your email address" autocomplete="email" inputmode="email" required aria-label="Your email address" aria-describedby="ft-err">
+        <button class="btn ft-btn" type="submit">Email me both pages</button>
+        <p class="ft-err" id="ft-err" role="alert"></p>
+        <p class="ft-small">We email you both PDFs, and the download links also show here right away. You need a printer.</p>
         <label class="ft-opt"><input type="checkbox" name="optin"> Also email me new free pages and offers, like a welcome discount. Unsubscribe any time.</label>
         <p class="ft-small">For grown-ups. We only use your email for this. Sent with MailerLite.</p>
       </form>
@@ -196,7 +205,7 @@ main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{or
     <details><summary>Which printer and paper?</summary><p>Any home printer, black and white is fine. Plain A4 or US Letter paper works; thicker paper is nicer for crayons and markers.</p></details>
     <details><summary>What age is it for?</summary><p>Ages 3–8: at home, in class or as a brain break.</p></details><details><summary>Do I need a lot of space?</summary><p>No. A small clear spot on the floor is enough. Clear away toys and take socks off on slippery floors.</p></details><details><summary>Is the artwork made with AI?</summary><p>No. The animals and their moves are drawn with our own drawing code.</p></details>
     <details><summary>Can I give it as a gift?</summary><p>Yes! Buy it with your own email, then print our free gift card, write the gift on it and put it under the tree or in a stocking. Print the pages for the child or send them the PDF.</p></details>
-    <details><summary>Can I use it in my classroom?</summary><p>Yes, you can print for your own class. For a whole school, send us a message at info@marymarii.com.</p></details>
+    <details><summary>Can I use it in my classroom?</summary><p>Yes, you can print it for your own classroom or homeschool group. For a whole school, email us at info@marymarii.com.</p></details>
     </div>
   </div></section>
 
@@ -222,26 +231,37 @@ el.textContent='That’s about '+r[0]+v+'. The price is charged in euros and you
 <script>
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a||!window.goatcounter||!window.goatcounter.count)return;var h=a.getAttribute('href');
 if(/payhip\.com\/b\//.test(h)){window.goatcounter.count({path:'buy/move',title:'Buy now click',event:true});}
-else if(/etsy\.com/i.test(h)){window.goatcounter.count({path:'etsy/4631397050',title:'Etsy link (product page)',event:true});}});
+else if(/etsy\.com/i.test(h)){window.goatcounter.count({path:'etsy/4631397050',title:'Etsy link (product page)',event:true});}
+else if(/\.pdf($|\?)/i.test(h)){window.goatcounter.count({path:'download/'+h.split('/').pop(),title:'Free PDF download',event:true});}});
 </script>
 <script data-goatcounter="https://marymarii.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="../../consent.js" defer></script>
 <script>
-(function(){if(!matchMedia('(min-width:861px)').matches)return;var bar=document.querySelector('.bar'),b=document.querySelector('.buy .btn');if(!bar||!b)return;
-function u(){var r=b.getBoundingClientRect();bar.classList.toggle('on',r.bottom<0);}addEventListener('scroll',u,{passive:true});u();})();
+/* the floating Buy bar only shows when no other Buy button is on screen, and never over the free form */
+(function(){var bars=[].slice.call(document.querySelectorAll('.bar,.st-bar')),top=document.querySelector('.buy .btn'),low=document.querySelector('.final .btn'),box=document.querySelector('.ft-box');if(!bars.length||!top)return;
+var was=null;
+function seen(el){if(!el)return false;var r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;}
+function u(){var on=top.getBoundingClientRect().bottom<0&&!seen(low)&&!seen(box)&&!(box&&box.contains(document.activeElement));
+if(on===was)return;was=on;bars.forEach(function(b){b.classList.toggle('on',on);b.setAttribute('aria-hidden',String(!on));});dispatchEvent(new Event('mm-bar'));}
+if('IntersectionObserver' in window){var io=new IntersectionObserver(u,{threshold:[0,.01,1]});[top,low,box].forEach(function(e){if(e)io.observe(e);});}
+addEventListener('scroll',u,{passive:true});addEventListener('resize',u);addEventListener('pageshow',u);document.addEventListener('focusin',u);document.addEventListener('focusout',function(){setTimeout(u,0);});u();})();
 </script>
 <script>
 (function(){var v=document.getElementById('advid'),s=document.querySelector('.snd');if(!v||!s)return;
 s.addEventListener('click',function(){v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play();}s.textContent=v.muted?'🔇 Tap for sound':'🔊 Sound on';s.setAttribute('aria-pressed',String(!v.muted));});})();
 (function(){var URL='https://assets.mailerlite.com/jsonp/2853616/forms/206221804399756473/subscribe';
 var box=document.querySelector('.ft-box');if(!box)return;var form=box.querySelector('.ft-form'),done=box.querySelector('.ft-done'),err=box.querySelector('.ft-err'),btn=box.querySelector('.ft-btn'),label=btn.textContent;
-form.addEventListener('submit',function(e){e.preventDefault();var email=form.email.value.trim();
-if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){err.style.display='block';return;}
-err.style.display='none';btn.disabled=true;btn.textContent='Sending…';
+var input=form.email,used=false,BAD="That doesn't look like a full email address. Please check it, for example name@mail.com.",FAIL="We couldn't send the pages just now. Please check your connection and try again.";
+function error(t){err.textContent=t;err.style.display=t?'block':'none';if(t){input.setAttribute('aria-invalid','true');input.focus();}else input.removeAttribute('aria-invalid');}
+input.addEventListener('focus',function(){if(!used){used=true;if(window.mmTrack)mmTrack('FreeFormOpen',{content_name:'move'});}});
+form.addEventListener('submit',function(e){e.preventDefault();var email=input.value.trim();
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){error(BAD);return;}
+error('');btn.disabled=true;btn.textContent='Sending…';
 var fd=new FormData();fd.append('fields[email]',email);if(form.optin.checked)fd.append('gdpr[]','Email');fd.append('ml-submit','1');fd.append('anticsrf','true');
-function ok(){form.style.display='none';done.style.display='block';if(window.fbq)fbq('track','Lead',{content_name:'free-pages'});if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'free-pages-signup/move',title:'Free pages signup (move)',event:true});}
-fetch(URL,{method:'POST',body:fd}).then(function(r){return r.json().catch(function(){return {success:r.ok};});}).then(function(j){if(j&&j.success===false)throw new Error('ml');ok();})
-.catch(function(){fetch(URL,{method:'POST',body:fd,mode:'no-cors'}).then(ok).catch(function(){btn.disabled=false;btn.textContent=label;err.textContent='Something went wrong. Please try again in a moment.';err.style.display='block';});});});})();
+function ok(){form.style.display='none';done.style.display='block';done.querySelector('.ft-dl a').focus();if(window.fbq)fbq('track','Lead',{content_name:'free-pages'});if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'free-pages-signup/move',title:'Free pages signup (move)',event:true});}
+// only say "on their way" when MailerLite really accepted the address
+fetch(URL,{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(j){if(j&&j.success){ok();return;}btn.disabled=false;btn.textContent=label;error(j&&j.errors&&j.errors.fields&&j.errors.fields.email?BAD:FAIL);})
+.catch(function(){btn.disabled=false;btn.textContent=label;error(FAIL);});});})();
 </script>
 </body>
 </html>
