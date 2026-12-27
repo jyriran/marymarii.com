@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import './lib/mindar-image.prod.js';
-import { Follower, inv3, mul3, ap, fit } from './follow.js?v=1';
+import { Follower, inv3, mul3, ap, fit } from './follow.js?v=2';
 /* Camera field of view (vertical, degrees). MindAR assumes 45, but phone main cameras see about 64 degrees along
    the long side of the picture and about 50 along the short side. ?fov= overrides it for testing. */
 const FOV_OVERRIDE = Number(new URLSearchParams(location.search).get('fov')) || 0;
@@ -93,7 +93,7 @@ anchor.visible = false;
 arScene.add(anchor);
 
 /* ---------- keeps hold of the page once it was found (follow.js) ---------- */
-const FOL = { f: null, M: new THREE.Matrix4(), mind: false, fresh: false, t: -1, still: 0, off: 0, last: null };
+const FOL = { f: null, M: new THREE.Matrix4(), raw: new THREE.Matrix4(), mind: false, asked: null, askedH: null, speed: 99, seen: 0, t: -1, off: 0 };
 const NO_FOLLOW = new URLSearchParams(location.search).get('follow') === '0';
 const pageBox = () => { const y = mh / mw / 2; return [-0.47, -y + 0.03, 0.47, y - 0.03]; };
 function poseToH(M) {                                             // page -> small picture
@@ -115,33 +115,44 @@ function hToPose(H, out) {
 function follow(now) {
   if (NO_FOLLOW || !video.videoWidth || video.currentTime === FOL.t || state === 'start') return;
   FOL.t = video.currentTime;
-  if (!FOL.f || FOL.vw !== video.videoWidth) { FOL.f = new Follower(video.videoWidth, video.videoHeight); FOL.vw = video.videoWidth; FOL.last = null; }
+  if (!FOL.f || FOL.vw !== video.videoWidth) { FOL.f = new Follower(video.videoWidth, video.videoHeight); FOL.vw = video.videoWidth; }
   const F = FOL.f; F.load(video);
   if (F.key) F.step();
-  if (FOL.fresh) {
-    FOL.fresh = false;
-    if (FOL.mind) {
-      F.page = pageBox();
-      const H = poseToH(FOL.M), c = F.corners(H), far = (a, b) => a.reduce((s, q, i) => s + Math.hypot(q[0] - b[i][0], q[1] - b[i][1]), 0) / 4;
-      FOL.still = FOL.last && far(c, FOL.last) < 1.6 ? FOL.still + 1 : 0; FOL.last = c;
-      if (!F.ok) { if (FOL.still >= 3) { F.clear(); F.setKey(H, pageBox()); FOL.off = 0; } }
-      else if (FOL.still >= 3) {
-        const now4 = F.corners(F.H), e = far(c, now4);
-        FOL.off = e > F.w * 0.05 ? FOL.off + 1 : 0;
-        if (FOL.off > 8) { F.clear(); F.setKey(H, pageBox()); FOL.off = 0; }                       // they clearly disagree: start again
-        else if (e > 0.6 && e < F.w * 0.05) {                                                       // gently agree on the exact place
-          const S = F.S, nx = q => [q[0] / S, q[1] / S], b = pageBox(), pg = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]];
-          const G = fit(pg, now4.map((q, i) => nx([q[0] + (c[i][0] - q[0]) * 0.06, q[1] + (c[i][1] - q[1]) * 0.06])), null, true);
-          if (G) { const Hn = mul3([S, 0, 0, 0, S, 0, 0, 0, 1], G), D = mul3(inv3(F.H), Hn); for (const k of F.keys) { const z = mul3(k.H, D); k.H = z.map(v => v / z[8]); } F.H = Hn.map(v => v / Hn[8]); }
-        }
-      }
-    } else { FOL.still = 0; FOL.last = null; }
-  }
   // once the follower holds on well, the heavy page finder rests: the phone stays quick and cool
   if (F.ok) { FOL.good = (FOL.good || 0) + 1; if (!FOL.rest && FOL.good > 75 && state === 'alive') { FOL.rest = true; controller.stopProcessVideo(); } }
-  else { FOL.good = 0; if (FOL.rest && F.miss > 4) { FOL.rest = false; FOL.mind = false; FOL.last = null; FOL.still = 0; controller.processVideo(video); } }
+  else { FOL.good = 0; if (FOL.rest && F.miss > 4) { FOL.rest = false; FOL.mind = false; controller.processVideo(video); } }
   if (F.ok) { hToPose(F.H, anchorM); tracked = true; lastSeen = now; }
   else if (!FOL.mind) tracked = false;
+}
+
+/* the page finder looks at one picture and answers some pictures later. Its answer is matched with the picture it looked at,
+   so the follower can start while the phone is moving, also on slower phones */
+function hookFinder() {
+  const L = controller.inputLoader, load = L.loadInput.bind(L);
+  L.loadInput = src => {
+    const F = FOL.f; FOL.asked = null;
+    if (F && !NO_FOLLOW && src === video) { if (!F.ok) { F.snap(video); FOL.asked = 'snap'; } else { FOL.asked = 'H'; FOL.askedH = F.H.slice(); FOL.speed = F.prev ? F.corners(F.H).reduce((s, q, i) => s + Math.hypot(q[0] - F.corners(F.prev)[i][0], q[1] - F.corners(F.prev)[i][1]), 0) / 4 : 99; } }
+    return load(src);
+  };
+}
+function finderSays() {
+  const F = FOL.f, st = controller.trackingStates && controller.trackingStates[0];
+  if (!F || NO_FOLLOW || !FOL.asked || !st || !st.isTracking || !st.currentModelViewTransform) return;
+  let m = controller._glModelViewMatrix(st.currentModelViewTransform, 0);
+  if (video.width === controller.inputHeight && video.height === controller.inputWidth) m = controller.getRotatedZ90Matrix(m);
+  const H = poseToH(FOL.raw.fromArray(m).multiply(postMatrix)); F.page = pageBox(); if (!F.sane(H)) return;
+  const c = F.corners(H);
+  if (FOL.asked === 'snap') { if (!F.ok) { F.clear(); F.setKeyAside(H, pageBox()); FOL.off = 0; FOL.seen = 1; } return; }
+  if (!F.ok || !F.keys.length) return;
+  const now4 = F.corners(FOL.askedH), e = c.reduce((s, q, i) => s + Math.hypot(q[0] - now4[i][0], q[1] - now4[i][1]), 0) / 4;
+  FOL.off = e > F.w * 0.05 && FOL.speed < 12 ? FOL.off + 1 : 0;
+  if (FOL.off > (FOL.seen < 6 ? 2 : 8)) { F.clear(); FOL.off = 0; return; }                          // they clearly disagree: start again
+  if (e < F.w * 0.05 && FOL.speed < 2.5) {                                                          // gently agree on the exact place
+    const k = Math.max(0.06, 1 / (++FOL.seen)), S = F.S, nx = q => [q[0] / S, q[1] / S], b = pageBox(), pg = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]];
+    const G = fit(pg, now4.map((q, i) => nx([q[0] + (c[i][0] - q[0]) * k, q[1] + (c[i][1] - q[1]) * k])), null, true); if (!G) return;
+    const D = mul3(inv3(FOL.askedH), mul3([S, 0, 0, 0, S, 0, 0, 0, 1], G)), on = M => { const z = mul3(M, D); return z.map(v => v / z[8]); };
+    for (const q of F.keys) q.H = on(q.H); F.H = on(F.H); if (F.prev) F.prev = on(F.prev);
+  }
 }
 
 /* target px -> anchor-local (MindAR: width = 1 unit, origin at page centre, y up) */
@@ -409,18 +420,34 @@ function buildCharacter() {
   const pg = new THREE.ShapeGeometry(sil.map(poly => new THREE.Shape(grow(poly, 14).map(([x, y]) => toLocal(x, y)))));
   patch = new THREE.Mesh(pg, patchMat);
   if (HERO.want) {                                     // premium pages: the whole drawing, dots and numbers leave the paper
-    patchMat.vertexShader = patchMat.vertexShader.replace('varying vec2 vP;', 'varying vec2 vP; varying vec2 vQ;').replace('vP = position.xy;', 'vP = position.xy; vQ = uv;');
-    patchMat.fragmentShader = patchMat.fragmentShader.replace('varying vec2 vP;', 'varying vec2 vP; varying vec2 vQ;')
-      .replace('uOpacity);', 'uOpacity * smoothstep(0.0, 0.008, min(min(vQ.x, 1.0 - vQ.x), min(vQ.y, 1.0 - vQ.y))));');
-    // each corner's paper color: the brightest of a few spots, and never much darker than the other corners (ink and crayon are darker than paper)
-    patchMat.fragmentShader = patchMat.fragmentShader.replace('void main(){', `vec3 hiOf(vec3 a, vec3 b){ return dot(b, vec3(1.0)) > dot(a, vec3(1.0)) ? b : a; }
+    // the paper color is read per grid point, right outside the four edges of the patch, so it meets the real paper without a visible border
+    patchMat.uniforms.uBox = { value: new THREE.Vector4() };
+    patchMat.vertexShader = `varying vec2 vQ; varying vec3 vC; uniform sampler2D uVideo; uniform mat4 uMVP; uniform vec2 uPaper[4]; uniform vec4 uBox;
+      vec3 cam(vec2 p){ vec4 c = uMVP * vec4(p, 0.0, 1.0); return texture2D(uVideo, clamp(c.xy / c.w * 0.5 + 0.5, 0.002, 0.998)).rgb; }
+      vec3 hiOf(vec3 a, vec3 b){ return dot(b, vec3(1.0)) > dot(a, vec3(1.0)) ? b : a; }
       vec3 pap(vec2 p){ vec2 d = sign((uPaper[0] + uPaper[3]) * 0.5 - p) * 0.016; vec3 c = cam(p);
         c = hiOf(c, cam(p + vec2(d.x, 0.0))); c = hiOf(c, cam(p + vec2(0.0, d.y))); c = hiOf(c, cam(p + vec2(2.0 * d.x, 0.0)));
         c = hiOf(c, cam(p + vec2(0.0, 2.0 * d.y))); return hiOf(c, cam(p + 1.4 * d)); }
+      vec4 edge(vec2 p, vec2 along, vec2 outw, vec3 base, float dist){     // color just outside one edge; ink and crayon don't count as paper
+        vec3 sum = vec3(0.0); float w = 0.0;
+        for (int i = -3; i <= 3; i++) for (int j = 0; j < 2; j++) {
+          vec3 c = cam(p + along * float(i) * 0.006 + outw * (0.002 + 0.004 * float(j)));
+          float r = dot(c, vec3(1.0)) / max(0.01, dot(base, vec3(1.0))), k = smoothstep(0.72, 0.84, r) * (1.0 - smoothstep(1.25, 1.4, r)) + 0.001;
+          vec3 n = c / max(0.01, dot(c, vec3(1.0))) - base / max(0.01, dot(base, vec3(1.0))); k *= 1.0 - smoothstep(0.03, 0.07, length(n)) * 0.999;
+          sum += mix(base, c, step(0.01, k)) * k; w += k; }
+        return vec4(sum / w, min(1.0, w / 5.0) / pow(dist + 0.004, 1.6)); }
       void main(){
+        vQ = uv; vec2 p = position.xy;
         vec3 k0 = pap(uPaper[0]), k1 = pap(uPaper[1]), k2 = pap(uPaper[2]), k3 = pap(uPaper[3]), kt = hiOf(hiOf(k0, k1), hiOf(k2, k3));
-        k0 = max(k0, kt * 0.7); k1 = max(k1, kt * 0.7); k2 = max(k2, kt * 0.7); k3 = max(k3, kt * 0.7);`)
-      .replace('mix(cam(uPaper[0]), cam(uPaper[1]), u), bot = mix(cam(uPaper[2]), cam(uPaper[3]), u)', 'mix(k0, k1, u), bot = mix(k2, k3, u)');
+        k0 = max(k0, kt * 0.7); k1 = max(k1, kt * 0.7); k2 = max(k2, kt * 0.7); k3 = max(k3, kt * 0.7);
+        vec3 base = mix(mix(k0, k1, uv.x), mix(k2, k3, uv.x), 1.0 - uv.y);
+        vec2 X = vec2(1.0, 0.0), Y = vec2(0.0, 1.0);
+        vec4 l = edge(vec2(uBox.x, p.y), Y, -X, base, p.x - uBox.x), r = edge(vec2(uBox.z, p.y), Y, X, base, uBox.z - p.x),
+             t = edge(vec2(p.x, uBox.w), X, Y, base, uBox.w - p.y), b = edge(vec2(p.x, uBox.y), X, -Y, base, p.y - uBox.y);
+        vC = (l.rgb * l.a + r.rgb * r.a + t.rgb * t.a + b.rgb * b.a + base * 2.0) / (l.a + r.a + t.a + b.a + 2.0);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+    patchMat.fragmentShader = `varying vec2 vQ; varying vec3 vC; uniform float uOpacity;
+      void main(){ vec2 e = min(vQ, 1.0 - vQ); gl_FragColor = vec4(vC, uOpacity * smoothstep(0.0, 0.014, min(e.x, e.y))); }`;
     coverBox(data.region);
   }
   patch.position.z = 0.0005; patch.renderOrder = 1;
@@ -966,7 +993,8 @@ async function loadHero() {
 /* the paper patch reaches just around the outermost printed numbers */
 function coverBox([rx0, ry0, rx1, ry1]) {
   const a = toLocal(rx0, ry0), b = toLocal(rx1, ry1);
-  patch.geometry.dispose(); patch.geometry = new THREE.PlaneGeometry(b.x - a.x, a.y - b.y).translate((a.x + b.x) / 2, (a.y + b.y) / 2, 0);
+  patch.geometry.dispose(); patch.geometry = new THREE.PlaneGeometry(b.x - a.x, a.y - b.y, 22, 16).translate((a.x + b.x) / 2, (a.y + b.y) / 2, 0);
+  if (patchMat.uniforms.uBox) patchMat.uniforms.uBox.value.set(a.x, b.y, b.x, a.y);
   patchMat.uniforms.uPaper.value = [[rx0 + 5, ry0 + 5], [rx1 - 5, ry0 + 5], [rx0 + 5, ry1 - 5], [rx1 - 5, ry1 - 5]].map(([x, y]) => toLocal(x, y));   // its corners are empty paper
 }
 function buildHero() {
@@ -1444,7 +1472,7 @@ async function startWith(stream) {
     inkTex.minFilter = THREE.LinearFilter; inkTex.generateMipmaps = false;
   }
   if (controller) controller.stopProcessVideo();
-  FOL.rest = FOL.mind = FOL.fresh = false; FOL.good = 0; FOL.f = null;
+  FOL.rest = FOL.mind = false; FOL.good = 0; FOL.f = null;
   globalThis.__MINDAR_FOVY = FOV_OVERRIDE || (video.videoHeight >= video.videoWidth ? 64 : 50);
   controller = new window.MINDAR.IMAGE.Controller({
     inputWidth: video.videoWidth, inputHeight: video.videoHeight, maxTrack: 1,
@@ -1452,7 +1480,7 @@ async function startWith(stream) {
     onUpdate: d => {
       if (d.type !== 'updateMatrix') return;
       updates++;
-      FOL.mind = !!d.worldMatrix; FOL.fresh = true;
+      FOL.mind = !!d.worldMatrix; if (FOL.mind) finderSays();
       if (d.worldMatrix) FOL.M.fromArray(d.worldMatrix).multiply(postMatrix);
       if (FOL.f && FOL.f.ok) return;                       // the follower has the page and is steadier
       tracked = FOL.mind; if (tracked) { anchorM.copy(FOL.M); lastSeen = performance.now(); }
@@ -1472,6 +1500,7 @@ async function startWith(stream) {
   else { extractMat.uniforms.uVideo.value = videoTex; patchMat.uniforms.uVideo.value = videoTex; }
   resize();
   await controller.dummyRun(video);
+  hookFinder();
   controller.processVideo(video);
   $('controls').hidden = false;
   hasTexture = false;
@@ -1542,7 +1571,7 @@ async function usePhoto(file) {
 $('photo-btn').addEventListener('click', () => $('file').click());
 $('photo-btn2').addEventListener('click', () => $('file').click());
 $('file').addEventListener('change', e => { const f = e.target.files[0]; if (f) usePhoto(f); e.target.value = ''; });
-$('again').addEventListener('click', () => { hasTexture = false; if (FOL.f) FOL.f.clear(); FOL.still = 0; FOL.last = null; tracked = false; if (FOL.rest) { FOL.rest = FOL.mind = false; controller.processVideo(video); } HERO.done = HERO.on = false; hideBubble(); if (IS_FEEL) resetFeel(); winterDone = false; kindT = 0; if (kindG) kindG.visible = false; setState('scanning'); });
+$('again').addEventListener('click', () => { hasTexture = false; if (FOL.f) FOL.f.clear(); tracked = false; if (FOL.rest) { FOL.rest = FOL.mind = false; controller.processVideo(video); } HERO.done = HERO.on = false; hideBubble(); if (IS_FEEL) resetFeel(); winterDone = false; kindT = 0; if (kindG) kindG.visible = false; setState('scanning'); });
 if (IS_WINTER) {   // gentle snowfall over the camera view
   const sn = $('snow');
   for (let i = 0; i < 40; i++) {

@@ -48,6 +48,9 @@ export class Follower {
       for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) { const i = y * 2 * sw + x * 2; t[y * tw + x] = (s[i] + s[i + 1] + s[i + sw] + s[i + sw + 1]) * 0.25; }
     }
   }
+  /* keep this very picture aside: the page finder answers a little later, and its answer belongs to this picture */
+  snap(video) { const now = this.pyr; this.pyr = this.aside || this.alloc(); this.load(video); this.aside = this.pyr; this.pyr = now; this.snapH = null; }
+  setKeyAside(H, page) { const now = this.pyr; this.pyr = this.aside; const ok = this.setKey(H, page); this.pyr = now; return ok; }
   /* remember this moment: H maps page coordinates to this picture; page = [x0, y0, x1, y1] */
   setKey(H, page) {
     const { w, h } = this, I = this.pyr[0], pts = [], NX = 8, NY = 10, B = R + 3;
