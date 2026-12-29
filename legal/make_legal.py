@@ -68,7 +68,7 @@ def page(slug, title, sub, body):
 </head><body>
 <header><div class="wrap"><a href="../" aria-label="MaryMarii home"><img src="../brand/lockup-ink.png" alt="MaryMarii" width="186" height="56"></a>
 <nav><a href="../#how">How it works</a><a href="../#free">Free page</a><a class="shop" href="../shop/">Shop</a></nav></div></header>
-<main><div class="wrap"><h1>{title}</h1><p class="sub">{sub}.</p>{body}<p class="upd">Last updated {UPDATED}.</p></div></main>
+<main><div class="wrap"><h1>{title}</h1><p class="sub">{sub}.</p>{body}<p class="upd">Last updated {"29 December 2026" if slug == "privacy" else UPDATED}.</p></div></main>
 <footer><div class="wrap"><span>© 2026 MaryMariiArt · Blissena OÜ, Estonia</span>
 <nav><a href="../privacy/">Privacy</a><a href="../terms/">Terms of sale</a><a href="../contact/">Contact</a></nav></div></footer>
 </body></html>
