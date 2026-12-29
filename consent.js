@@ -2,38 +2,59 @@
    Used on the main site and shop pages only. Never include it on the kids' pages (scan, bingo, found). */
 (function () {
   var PIXEL = '1587296701125893', KEY = 'mm-consent';
-  function get() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-  function set(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  // Ads measurement is allowed on these grown-up pages only. Anything else (scan, bingo, found, free files) never loads it.
+  var PLACES = /^\/(?:index\.html|(?:shop|contact|terms|privacy|teachers)(?:\/.*)?)?$/;
+  if (!PLACES.test(location.pathname)) { window.mmTrack = window.mmConsent = function () {}; return; }
+  var choice = null;
+  function get() { try { return localStorage.getItem(KEY) || choice; } catch (e) { return choice; } }
+  function set(v) { choice = v; try { localStorage.setItem(KEY, v); } catch (e) {} }
+  function meta(kind, name, data) { if (window.fbq && get() === 'yes') fbq(kind, name, data || {}); }
 
   function loadPixel() {
-    if (window.fbq) return;
+    if (window.fbq || get() !== 'yes') return;
     !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) };
       if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0;
       t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    fbq.disablePushState = true;                 // opening the free form changes the address; that is not a new page view
+    fbq('set', 'autoConfig', false, PIXEL);      // no automatic button, form or page-text capture
     fbq('init', PIXEL);
-    fbq('track', 'PageView');
+    meta('track', 'PageView');
     var pr = document.querySelector('[data-eur]'), b = document.querySelector('.buy [data-product]');
-    if (pr && b) fbq('track', 'ViewContent', { content_ids: [b.dataset.product], content_type: 'product', value: parseFloat(pr.dataset.eur), currency: 'EUR' });
+    if (pr && b) meta('track', 'ViewContent', { content_ids: [b.dataset.product], content_type: 'product', value: parseFloat(pr.dataset.eur), currency: 'EUR' });
   }
+  // a No after a Yes: stop at once, clear Meta's cookies and reload, so the tag is really gone from the page
+  function withdraw() {
+    if (!window.fbq) return;
+    fbq('consent', 'revoke');
+    ['_fbp', '_fbc'].forEach(function (n) { ['', ';domain=.' + location.hostname.replace(/^www\./, '')].forEach(function (d) { document.cookie = n + '=;path=/;expires=Thu, 01 Jan 1970 00:00:00 GMT' + d; }); });
+    location.reload();
+  }
+  addEventListener('storage', function (e) { if (e.key === KEY && e.newValue !== 'yes') withdraw(); });   // changed in another tab
 
   // Our own events. Meta gets them only after a Yes; GoatCounter counts without cookies.
-  // Never pass an email address or any form text in here.
+  // Never pass an email address, form text or a page address in here.
+  function count(path, title) { if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'event/' + path, title: title, event: true }); }
   window.mmTrack = function (name, data) {
-    if (window.fbq) fbq('trackCustom', name, data || {});
-    if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'event/' + name + ((data && data.content_name) ? '/' + data.content_name : ''), title: name, event: true });
+    if (name === 'Lead') { meta('track', 'Lead', data); return; }     // GoatCounter has its own free-pages-signup
+    meta('trackCustom', name, data);
+    count(name + (data && data.content_name ? '/' + data.content_name : ''), name);
   };
 
-  // A Buy click is only a click: Payhip itself reports InitiateCheckout and Purchase with the same pixel,
-  // so sending InitiateCheckout from here too would count it twice.
+  // One listener for all clicks. It never stops or delays the link itself.
+  // Buy is only a click: Payhip itself reports InitiateCheckout and Purchase with the same pixel.
   document.addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[href]'); if (!a || !window.fbq) return;
-    var h = a.getAttribute('href') || '', m = h.match(/payhip\.com\/b\/(\w+)/);
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var h = a.getAttribute('href') || '', m = h.match(/payhip\.com\/b\/(\w+)/), f = h.match(/free-page-(hedgehog|A-alligator)-(A4|Letter)\.pdf/);
     if (m) {
       var pr = (a.textContent || '').match(/€\s?\d+(?:\.\d+)?/g), page = document.querySelector('[data-eur]');
       var v = pr ? parseFloat(pr[pr.length - 1].replace(/[^\d.]/g, '')) : page ? parseFloat(page.dataset.eur) : 0;   // the last price is the one they pay, not the crossed-out one
-      fbq('trackCustom', 'BuyClick', v ? { content_ids: [m[1]], value: v, currency: 'EUR' } : { content_ids: [m[1]] });
-    } else if (/\.pdf($|\?)/i.test(h) && !/gift-card/i.test(h)) {
-      fbq('trackCustom', 'DownloadClick', { content_name: h.split('/').pop() });   // the sign-up itself is the Lead
+      var where = a.closest('.bar,.st-bar') ? 'floating' : a.closest('.final') ? 'lower' : a.closest('.buy') && document.querySelector('[data-eur]') ? 'top' : 'other';
+      var d = { content_ids: [m[1]], placement: where }; if (v) { d.value = v; d.currency = 'EUR'; }
+      meta('trackCustom', 'BuyClick', d); count('BuyClick/' + m[1] + '/' + where, 'BuyClick ' + where);
+    } else if (f) {
+      meta('trackCustom', 'DownloadClick', { animal: f[1] === 'hedgehog' ? 'hedgehog' : 'alligator', size: f[2] });   // GoatCounter counts it as download/
+    } else if (a.hasAttribute('data-bundle-after')) {
+      window.mmTrack('BundleClick', { content_ids: ['fFsvI'] });
     }
   }, true);
 
@@ -49,7 +70,7 @@
       '<button type="button" data-v="no" style="' + b + '">No</button><button type="button" data-v="yes" style="' + b + '">Yes</button>';
     d.addEventListener('click', function (e) {
       var v = e.target.getAttribute && e.target.getAttribute('data-v'); if (!v) return;
-      set(v); d.remove(); removeEventListener('resize', place); removeEventListener('scroll', place); if (v === 'yes') loadPixel();
+      set(v); d.remove(); removeEventListener('resize', place); removeEventListener('scroll', place); if (v === 'yes') loadPixel(); else withdraw();
     });
     document.body.appendChild(d);
     // always sit above the Buy bar or the phone menu, never on top of them
@@ -65,7 +86,7 @@
     addEventListener('mm-bar', function () { setTimeout(place, 340); });
   }
 
-  window.mmConsent = function () { set(''); bar(); };
+  window.mmConsent = function () { bar(); };     // the earlier choice stays until they pick again
   function start() { var c = get(); if (c === 'yes') loadPixel(); else if (c !== 'no') {
     // first screen stays free: ask once the visitor starts to look around
     var ask = function () { if (scrollY < 250) return; removeEventListener('scroll', ask); bar(); };

@@ -79,7 +79,7 @@ section{padding:88px 0}
 .ft-opt{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;margin-top:14px;color:#E7E4DF}
 .ft-opt input{margin-top:3px}
 .free .ft-small{font-size:12px;margin-top:10px}
-.ft-done{display:none}.ft-done h3{color:#fff;margin:0}
+.ft-done{display:none}.ft-done.failed .ff-wait{display:none}.ff-note{font-weight:700}.ft-done.failed .ff-note{color:#FFB4A6}.ff-again{font:inherit;font-weight:700;background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;padding:10px 0;min-height:44px}.ff-again[hidden]{display:none}.ft-done h3{color:#fff;margin:0}
 .ft-dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .ft-dl a{color:#fff;border:2px solid #fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;text-decoration:none}
 .ft-back{color:#fff}
@@ -126,7 +126,7 @@ main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{or
 .adv{width:calc(clamp(170px,29svh,300px)*.8)}.snd{right:8px;bottom:8px;padding:8px 11px;font-size:13px}.adnote{font-size:12px;line-height:1.35;margin-top:6px}
 .hook{font-size:20px;margin:0 0 4px}.hero h1{font-size:clamp(32px,9.2vw,40px)}.lead,.quick{font-size:17px;line-height:1.4;margin-top:10px}.buy{margin-top:14px;gap:10px 16px}
 #free-taster{scroll-margin-top:0}section.free{padding:40px 0 56px}}
-@media (max-width:370px){.nav nav a[href$="#how"]{display:none}}
+@media (max-width:430px){.nav nav a[href$="#how"]{display:none}}
 .grid.short figure:nth-child(n+13){display:none}.gmore{text-align:center;margin:26px 0 0}.btn.ghost{background:#fff;color:var(--ink)!important;border:2px solid var(--ink);padding:12px 26px;cursor:pointer}
 .local{font-size:15px;color:var(--ink);font-weight:700;margin:14px 0 0}
 .quick{font-size:19px;font-weight:700;margin:16px 0 0;line-height:1.45}
@@ -183,14 +183,16 @@ main{display:flex;flex-direction:column}.sec-grid{order:1}.how{order:2}.after{or
         <input type="email" name="email" placeholder="Your email address" autocomplete="email" inputmode="email" required aria-label="Your email address" aria-describedby="ft-err">
         <button class="btn ft-btn" type="submit">Email me both pages</button>
         <p class="ft-err" id="ft-err" role="alert"></p>
-        <p class="ft-small">We email you both PDFs, and the download links also show here right away. You need a printer.</p>
+        <p class="ft-small">The download links show here right away, and we email you a copy. You need a printer.</p>
         <label class="ft-opt"><input type="checkbox" name="optin"> Also email me new free pages and offers, like a welcome discount. Unsubscribe any time.</label>
         <p class="ft-small">For grown-ups. We only use your email for this. Sent with MailerLite.</p>
       </form>
       <div class="ft-done" aria-live="polite">
-        <h3>Check your inbox 📬</h3>
-        <p>Your free pages are on their way. Can't wait? Download them right here:</p>
+        <h3>Your pages are ready</h3>
+        <p class="ff-note" role="status"></p>
         <div class="ft-dl"><a href="../../free/MaryMarii-free-page-hedgehog-A4.pdf" download>Hedgehog A4</a><a href="../../free/MaryMarii-free-page-hedgehog-Letter.pdf" download>Hedgehog Letter</a><a href="../../free/MaryMarii-free-page-A-alligator-A4.pdf" download>Alligator A4</a><a href="../../free/MaryMarii-free-page-A-alligator-Letter.pdf" download>Alligator Letter</a></div>
+        <button class="ff-again" type="button" hidden>Try the email again</button>
+        <p class="ft-small ff-wait">The email can take a few minutes. If you asked for these pages before, it may not come a second time, so download them here.</p>
         <p style="margin-top:16px"><a class="ft-back" href="#top">Back to the Kindness &amp; Friendship ↑</a></p>
       </div>
     </div>
@@ -249,19 +251,12 @@ addEventListener('scroll',u,{passive:true});addEventListener('resize',u);addEven
 <script>
 (function(){var v=document.getElementById('advid'),s=document.querySelector('.snd');if(!v||!s)return;
 s.addEventListener('click',function(){v.muted=!v.muted;if(!v.muted){v.currentTime=0;v.play();}s.textContent=v.muted?'🔇 Tap for sound':'🔊 Sound on';s.setAttribute('aria-pressed',String(!v.muted));});})();
-(function(){var URL='https://assets.mailerlite.com/jsonp/2853616/forms/206221804399756473/subscribe';
-var box=document.querySelector('.ft-box');if(!box)return;var form=box.querySelector('.ft-form'),done=box.querySelector('.ft-done'),err=box.querySelector('.ft-err'),btn=box.querySelector('.ft-btn'),label=btn.textContent;
-var input=form.email,used=false,BAD="That doesn't look like a full email address. Please check it, for example name@mail.com.",FAIL="We couldn't send the pages just now. Please check your connection and try again.";
-function error(t){err.textContent=t;err.style.display=t?'block':'none';if(t){input.setAttribute('aria-invalid','true');input.focus();}else input.removeAttribute('aria-invalid');}
-input.addEventListener('focus',function(){if(!used){used=true;if(window.mmTrack)mmTrack('FreeFormOpen',{content_name:'kindness'});}});
-form.addEventListener('submit',function(e){e.preventDefault();var email=input.value.trim();
-if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){error(BAD);return;}
-error('');btn.disabled=true;btn.textContent='Sending…';
-var fd=new FormData();fd.append('fields[email]',email);if(form.optin.checked)fd.append('gdpr[]','Email');fd.append('ml-submit','1');fd.append('anticsrf','true');
-function ok(){form.style.display='none';done.style.display='block';done.querySelector('.ft-dl a').focus();if(window.fbq)fbq('track','Lead',{content_name:'free-pages'});if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'free-pages-signup/kindness',title:'Free pages signup (kindness)',event:true});}
-// only say "on their way" when MailerLite really accepted the address
-fetch(URL,{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(j){if(j&&j.success){ok();return;}btn.disabled=false;btn.textContent=label;error(j&&j.errors&&j.errors.fields&&j.errors.fields.email?BAD:FAIL);})
-.catch(function(){btn.disabled=false;btn.textContent=label;error(FAIL);});});})();
+</script>
+<script src="../../free-form.js"></script>
+<script>
+(function(){var box=document.querySelector('.ft-box');if(!box)return;var form=box.querySelector('.ft-form');
+var ff=mmFreeForm({form:form,done:box.querySelector('.ft-done'),err:box.querySelector('.ft-err'),btn:box.querySelector('.ft-btn'),place:'kindness'});
+form.email.addEventListener('focus',ff.opened);})();
 </script>
 </body>
 </html>

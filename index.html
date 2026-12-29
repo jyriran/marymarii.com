@@ -365,6 +365,7 @@ footer .legal{display:flex;flex-wrap:wrap;gap:6px 18px}footer .legal a{color:inh
 .free-card p { color: var(--muted); margin: 6px 0 14px; font-size: .95rem; }
 .free-dl { display: flex; flex-wrap: wrap; gap: 10px; }
 .free-dl .btn { padding: 10px 18px; font-size: .95rem; }
+main { overflow-x: clip; }   /* the slide-in lists start 24px to the right; without this phones get a few px of sideways scroll */
 #free { scroll-margin-top: 84px; padding-top: 28px; }
 .free-top { max-width: 640px; margin: 0 auto; text-align: center; }
 .free-top .lede { margin: 12px auto 18px; }
@@ -489,7 +490,7 @@ footer .legal{display:flex;flex-wrap:wrap;gap:6px 18px}footer .legal a{color:inh
 @media (max-width:860px){.mm-bar{left:10px;right:10px;bottom:10px;justify-content:stretch}.mm-bar a{flex:1;justify-content:center;font-size:15px;padding:0 12px}
 .mm-shop{display:flex!important;background:#FF5A3C;color:#fff}}
 @media (prefers-reduced-motion:reduce){.mm-bar{transition:none}}
-.fp-done{display:none}
+.fp-done{display:none}.fp-done h2{padding-right:36px;font-size:1.45rem}.fp-done.failed .ff-wait{display:none}.ff-note{font-weight:700}.fp-done.failed .ff-note{color:#c0392b!important}.ff-again{font:inherit;font-weight:700;background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:10px 0;min-height:44px}.ff-again[hidden]{display:none}
 .fp-dl{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .fp-dl a{font:600 .9rem var(--body);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:8px 14px;text-decoration:none}
 @media (max-width:640px){.fp-art{display:none}.fp-body{padding:30px 22px 24px}.fp h2{font-size:1.65rem}}
@@ -596,7 +597,7 @@ footer .legal{display:flex;flex-wrap:wrap;gap:6px 18px}footer .legal a{color:inh
       <h2 id="free-title">Get two free pages</h2>
       <p class="lede">A is for Alligator and Hedgehog. Print them at home, color together, then scan the page to see it move.</p>
       <a class="btn primary" id="freeBtn" href="#get-free" data-free-open aria-haspopup="dialog">Email me both pages</a>
-      <p class="free-note">We email you both PDFs, and the download links also show here right away. Offers are optional. You need a printer.</p>
+      <p class="free-note">The download links show here right away, and we email you a copy. Offers are optional. You need a printer.</p>
     </div>
     <div class="free-cards">
       <article class="free-card rv">
@@ -973,25 +974,24 @@ else if(/etsy\.com/i.test(h)){var m=h.match(/listing\/(\d+)/);window.goatcounter
         <p class="fp-small">We only use your email for this. Sent with MailerLite.</p>
       </form>
       <div class="fp-done" aria-live="polite">
-        <span class="fp-tag">On their way!</span>
-        <h2>Check your inbox 📬</h2>
-        <p>Your free pages are on their way. Can't wait? Download them right here:</p>
+        <h2>Your pages are ready</h2>
+        <p class="ff-note" role="status"></p>
         <div class="fp-dl"><a href="free/MaryMarii-free-page-hedgehog-A4.pdf" download>Hedgehog A4</a><a href="free/MaryMarii-free-page-hedgehog-Letter.pdf" download>Hedgehog Letter</a><a href="free/MaryMarii-free-page-A-alligator-A4.pdf" download>Alligator A4</a><a href="free/MaryMarii-free-page-A-alligator-Letter.pdf" download>Alligator Letter</a></div>
-        <div class="fp-next"><p><b>Want more like these?</b> The Learning Bundle has every letter A to Z and the numbers 1 to 20.</p><a class="fp-shop" href="shop/learning-bundle/">See the Learning Bundle</a></div>
+        <button class="ff-again" type="button" hidden>Try the email again</button>
+        <p class="fp-small ff-wait">The email can take a few minutes. If you asked for these pages before, it may not come a second time, so download them here.</p>
+        <div class="fp-next"><p><b>Want more like these?</b> The Learning Bundle has every letter A to Z and the numbers 1 to 20.</p><a class="fp-shop" href="shop/learning-bundle/" data-bundle-after>See the Learning Bundle</a></div>
       </div>
     </div>
   </div>
 </div>
+<script src="free-form.js"></script>
 <script>
 (function(){
-  var URL='https://assets.mailerlite.com/jsonp/2853616/forms/206221804399756473/subscribe';
   var back=document.getElementById('get-free'); if(!back) return;
-  var form=back.querySelector('.fp-form'), done=back.querySelector('.fp-done'), err=back.querySelector('.fp-err'), btn=back.querySelector('.fp-btn'), last=null;
-  var MSG={bad:"That doesn't look like a full email address. Please check it, for example name@mail.com.",fail:"We couldn't send the pages just now. Please check your connection and try again."};
-  var input=back.querySelector('input[type=email]'), label=btn.textContent, pushed=false;
+  var form=back.querySelector('.fp-form'), done=back.querySelector('.fp-done'), input=form.email, last=null, pushed=false;
+  var ff=mmFreeForm({form:form,done:done,err:back.querySelector('.fp-err'),btn:back.querySelector('.fp-btn'),place:'home'});
   function isOpen(){ return back.classList.contains('open'); }
-  function event(n){ if(window.mmTrack) mmTrack(n,{content_name:'free-pages'}); }
-  function show(from){ if(isOpen()) return; last=from||document.getElementById('freeBtn'); back.classList.add('open'); document.documentElement.style.overflow='hidden'; setTimeout(function(){ (done.style.display==='block'?back.querySelector('.fp-x'):input).focus(); },50); event('FreeFormOpen'); }
+  function show(from){ if(isOpen()) return; last=from||document.getElementById('freeBtn'); back.classList.add('open'); document.documentElement.style.overflow='hidden'; setTimeout(function(){ (done.style.display==='block'?back.querySelector('.fp-x'):input).focus(); },50); ff.opened(); }
   function hide(){ if(!isOpen()) return; back.classList.remove('open'); document.documentElement.style.overflow=''; var l=last; if(l&&l.focus){ l.focus({preventScroll:true}); setTimeout(function(){ if(!isOpen()&&document.activeElement===document.body) l.focus({preventScroll:true}); },120); } }
   // the phone's Back button closes the form instead of leaving the page
   function open(e,from){ e.preventDefault(); if(isOpen()) return; history.pushState({fp:1},'','#get-free'); pushed=true; show(from); }
@@ -1003,20 +1003,6 @@ else if(/etsy\.com/i.test(h)){var m=h.match(/listing\/(\d+)/);window.goatcounter
   document.addEventListener('keydown', function(e){ if(!isOpen()) return; if(e.key==='Escape') close();
     if(e.key==='Tab'){ var f=[].filter.call(back.querySelectorAll('a[href],button,input'),function(x){return x.offsetParent;}), a=f[0], z=f[f.length-1]; if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } } });
   if(location.hash==='#get-free') show();
-  function error(t){ err.textContent=t; err.style.display=t?'block':'none'; if(t){ input.setAttribute('aria-invalid','true'); input.focus(); } else input.removeAttribute('aria-invalid'); }
-  form.addEventListener('submit', function(e){
-    e.preventDefault();
-    var email=form.email.value.trim();
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ error(MSG.bad); return; }
-    error(''); btn.disabled=true; btn.textContent='Sending…';
-    var fd=new FormData(); fd.append('fields[email]',email); if(form.optin.checked) fd.append('gdpr[]','Email'); fd.append('ml-submit','1'); fd.append('anticsrf','true');
-    function ok(){ form.style.display='none'; done.style.display='block'; back.querySelector('.fp-dl a').focus(); if(window.fbq) fbq('track','Lead',{content_name:'free-pages'}); if(window.goatcounter&&goatcounter.count) goatcounter.count({path:'free-pages-signup',title:'Free pages signup',event:true}); }
-    // only say "on their way" when MailerLite really accepted the address
-    fetch(URL,{method:'POST',body:fd}).then(function(r){ return r.json(); }).then(function(j){
-      if(j && j.success){ ok(); return; }
-      btn.disabled=false; btn.textContent=label; error(j&&j.errors&&j.errors.fields&&j.errors.fields.email?MSG.bad:MSG.fail);
-    }).catch(function(){ btn.disabled=false; btn.textContent=label; error(MSG.fail); });
-  });
 })();
 </script>
 <nav class="tabbar" aria-label="Main (phone)"><a href="#how"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx='12' cy='12' r='9'/><path d='M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4'/><path d='M12 17h.01'/></svg>How it works</a><a href="#free"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x='3' y='8' width='18' height='13' rx='2'/><path d='M12 8v13M3 12h18'/><path d='M12 8c-2-4-6-4-6-1.5S10 8 12 8zM12 8c2-4 6-4 6-1.5S14 8 12 8z'/></svg>Free page</a><a class="tb-shop" href="shop/"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M6 7h12l-1 13H7L6 7z'/><path d='M9 7a3 3 0 0 1 6 0'/></svg></span>Shop</a><a href="#faq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 5h16v11H9l-5 4V5z'/></svg>Questions</a><a href="scan/index.html?s=abc-a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d='M4 8h3l2-3h6l2 3h3v11H4z'/><circle cx='12' cy='13' r='3.5'/></svg>Camera</a></nav>

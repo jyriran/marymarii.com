@@ -8,9 +8,10 @@ PAGES = {
 <h2>The kids' magic camera pages</h2>
 <p>The pages your child scans (the magic camera, the bingo caller and the treasure hunt finish) collect nothing. No tracking, no cookies, no ads, no sign-up. The camera image stays on your phone and is never uploaded.</p>
 <h2>Visit counts</h2>
-<p>We count visits to our main site and shop pages with GoatCounter, which does not use cookies and does not track you across other sites. It tells us things like which pages are visited and from which country, without identifying you.</p>
+<p>We count visits to our main site and shop pages with GoatCounter, which does not use cookies and does not track you across other sites. It tells us things like which pages are visited and from which country, without identifying you. We also count how often the free pages form, downloads and Buy buttons are used, never who used them.</p>
 <h2>Ad measurement (Meta Pixel)</h2>
-<p>Only if you click <b>Yes, that's fine</b> in our cookie banner, we load the Meta Pixel so we can see which of our Facebook and Instagram ads bring visitors. If you choose <b>No thanks</b>, it never loads. You can change your choice any time with <a href="#" onclick="mmConsent();return false">Cookie settings</a>. Your choice is saved in your browser.</p>
+<p>Only if you click <b>Yes</b> in our cookie banner, we load the Meta Pixel so we can see which of our Facebook and Instagram ads bring visitors. If you choose <b>No</b>, it never loads. You can change your choice any time with <a href="#" onclick="mmConsent();return false">Cookie settings</a>. Your choice is saved in your browser. After a Yes, Meta is told which of our pages you open, and that you opened the free pages form, asked for the pages, clicked a download, a bundle link or a Buy button. It is never told your email address or anything you type.</p>
+<p>The checkout is on Payhip's own website, which has our Meta Pixel too, to count started checkouts and orders. Your choice here does not carry over to Payhip; see <a href="https://payhip.com/privacy">Payhip's privacy policy</a>.</p>
 <h2>Email</h2>
 <p>If you ask for the free pages, we use your email address to send them. We only send you news and offers if you tick the box to say yes, and every email has an unsubscribe link. Emails are sent with MailerLite.</p>
 <h2>Buying</h2>
